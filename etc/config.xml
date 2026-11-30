@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <hryvinskyi_llm>
+            <general>
+                <enabled>0</enabled>
+            </general>
+            <decision>
+                <provider/>
+                <yes_at>0.85</yes_at>
+                <no_at>0.15</no_at>
+            </decision>
+            <writing>
+                <provider/>
+            </writing>
+            <limits>
+                <timeout>20</timeout>
+                <max_output_tokens>400</max_output_tokens>
+                <monthly_budget/>
+                <at_limit>pause</at_limit>
+                <warn_80>1</warn_80>
+            </limits>
+            <journal>
+                <keep_texts>1</keep_texts>
+                <text_days>90</text_days>
+                <retention_days>90</retention_days>
+            </journal>
+        </hryvinskyi_llm>
+    </default>
+</config>

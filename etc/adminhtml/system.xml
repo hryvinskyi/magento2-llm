@@ -1,0 +1,104 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="hryvinskyi_llm" translate="label" sortOrder="110" showInDefault="1">
+            <label>AI Models</label>
+            <tab>hryvinskyi</tab>
+            <resource>Hryvinskyi_Llm::config</resource>
+            <group id="general" translate="label" sortOrder="10" showInDefault="1">
+                <label>General</label>
+                <field id="enabled" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Enabled</label>
+                    <comment>When No, no request leaves the store.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+            <group id="decision" translate="label" sortOrder="20" showInDefault="1">
+                <label>Decisions</label>
+                <field id="provider" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Provider</label>
+                    <comment><![CDATA[Who answers typed questions unless a feature says otherwise. A provider marked "estimates" is a writing model that estimates the probabilities.]]></comment>
+                    <source_model>Hryvinskyi\Llm\Model\Config\Source\DecisionProviders</source_model>
+                </field>
+                <field id="yes_at" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>Yes at or above</label>
+                    <comment><![CDATA[An answer with this probability or more counts as yes. A number from 0 to 1, higher than "No at or below".]]></comment>
+                    <validate>required-entry validate-number validate-number-range number-range-0-1</validate>
+                    <backend_model>Hryvinskyi\Llm\Model\Config\Backend\Thresholds</backend_model>
+                </field>
+                <field id="no_at" translate="label comment" type="text" sortOrder="30" showInDefault="1">
+                    <label>No at or below</label>
+                    <comment>An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1.</comment>
+                    <validate>required-entry validate-number validate-number-range number-range-0-1</validate>
+                    <backend_model>Hryvinskyi\Llm\Model\Config\Backend\Thresholds</backend_model>
+                </field>
+            </group>
+            <group id="writing" translate="label" sortOrder="30" showInDefault="1">
+                <label>Writing</label>
+                <field id="provider" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Provider</label>
+                    <comment>Who writes unless a feature says otherwise.</comment>
+                    <source_model>Hryvinskyi\Llm\Model\Config\Source\WritingProviders</source_model>
+                </field>
+            </group>
+            <group id="limits" translate="label" sortOrder="35" showInDefault="1">
+                <label>Limits</label>
+                <field id="timeout" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Give up after</label>
+                    <comment>How long a request waits for the provider's answer before the call ends without one.</comment>
+                    <source_model>Hryvinskyi\Llm\Model\Config\Source\Timeouts</source_model>
+                </field>
+                <field id="max_output_tokens" translate="label comment" type="select" sortOrder="20" showInDefault="1">
+                    <label>Longest answer</label>
+                    <comment>The most tokens an answer may use: about 300 words at 400 tokens. A feature that asks for less keeps its own limit.</comment>
+                    <source_model>Hryvinskyi\Llm\Model\Config\Source\OutputCeilings</source_model>
+                </field>
+                <field id="monthly_budget" translate="label comment" type="text" sortOrder="30" showInDefault="1">
+                    <label>Monthly budget (US dollars)</label>
+                    <comment><![CDATA[Per calendar month (UTC), estimated from the provider's price list or the prices entered for a model; the provider's invoice is what counts. Such as 5 or 12.50. Leave it empty for no budget: each feature's daily limit still applies. Calls to a model without a price are not counted.]]></comment>
+                    <backend_model>Hryvinskyi\Llm\Model\Config\Backend\MonthlyBudget</backend_model>
+                </field>
+                <field id="at_limit" translate="label comment" type="select" sortOrder="40" showInDefault="1">
+                    <label>When the budget is used up</label>
+                    <comment>Pausing stops the AI features until the first day of the next month (UTC); nothing else in the store is affected. Keep working lets requests continue and tells you in the admin notifications.</comment>
+                    <source_model>Hryvinskyi\Llm\Model\Config\Source\AtLimitPolicies</source_model>
+                </field>
+                <field id="warn_80" translate="label comment" type="select" sortOrder="50" showInDefault="1">
+                    <label>Warn at 80% of the budget</label>
+                    <comment>A message in the admin notifications, once a month.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+            <group id="journal" translate="label comment" sortOrder="40" showInDefault="1">
+                <label>Call journal</label>
+                <comment>Every call that gets as far as a provider is written down: the feature, the provider and model, the requests, tokens and time it took, and how it ended.</comment>
+                <field id="keep_texts" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Keep what was asked and answered</label>
+                    <comment>On by default: the request each feature sends and the model's answer, for looking into a wrong answer. For a call that failed nothing that came back is kept.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="text_days" translate="label comment" type="text" sortOrder="20" showInDefault="1">
+                    <label>Keep texts for (days)</label>
+                    <comment>From 1 to 90; never longer than the journal lines are kept. Older texts are emptied once a day.</comment>
+                    <validate>required-entry validate-digits validate-digits-range digits-range-1-90</validate>
+                    <depends>
+                        <field id="keep_texts">1</field>
+                    </depends>
+                </field>
+                <field id="retention_days" translate="label comment" type="text" sortOrder="30" showInDefault="1">
+                    <label>Keep journal lines for (days)</label>
+                    <comment>From 1 to 730. Older lines are deleted once a day.</comment>
+                    <validate>required-entry validate-digits validate-digits-range digits-range-1-730</validate>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

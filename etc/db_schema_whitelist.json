@@ -1,0 +1,112 @@
+{
+    "hryvinskyi_llm_feature": {
+        "column": {
+            "feature_key": true,
+            "is_enabled": true,
+            "provider_code": true,
+            "model": true,
+            "daily_limit": true,
+            "tier": true,
+            "updated_at": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "hryvinskyi_llm_budget": {
+        "column": {
+            "feature_key": true,
+            "day": true,
+            "attempts": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "hryvinskyi_llm_call": {
+        "column": {
+            "call_id": true,
+            "feature_key": true,
+            "ability": true,
+            "provider_code": true,
+            "model": true,
+            "outcome": true,
+            "reason": true,
+            "is_estimated": true,
+            "requests": true,
+            "input_tokens": true,
+            "output_tokens": true,
+            "duration_ms": true,
+            "request_text": true,
+            "answer_text": true,
+            "created_at": true,
+            "cost_nano": true,
+            "cost_estimated": true,
+            "cost_source": true,
+            "actor": true,
+            "actor_user_id": true,
+            "subject": true
+        },
+        "index": {
+            "HRYVINSKYI_LLM_CALL_CREATED_AT": true,
+            "HRYVINSKYI_LLM_CALL_FEATURE_KEY_CREATED_AT": true,
+            "HRYVINSKYI_LLM_CALL_OUTCOME_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "hryvinskyi_llm_spend": {
+        "column": {
+            "month": true,
+            "spent_nano": true,
+            "warned_at": true,
+            "reached_at": true,
+            "updated_at": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "hryvinskyi_llm_spend_reservation": {
+        "column": {
+            "reservation_id": true,
+            "month": true,
+            "amount_nano": true,
+            "expires_at": true
+        },
+        "index": {
+            "HRYVINSKYI_LLM_SPEND_RESERVATION_MONTH_EXPIRES_AT": true,
+            "HRYVINSKYI_LLM_SPEND_RESERVATION_EXPIRES_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "hryvinskyi_llm_usage_day": {
+        "column": {
+            "day": true,
+            "feature_key": true,
+            "calls": true,
+            "failed": true,
+            "input_tokens": true,
+            "output_tokens": true,
+            "cost_nano": true,
+            "unpriced": true,
+            "estimated": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "hryvinskyi_llm_provider_health": {
+        "column": {
+            "provider_code": true,
+            "refused_since": true,
+            "updated_at": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    }
+}

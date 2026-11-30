@@ -1,0 +1,720 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- Registries, the protocol pool and the schema rules -->
+    <preference for="Hryvinskyi\Llm\Api\FeatureRegistryInterface"
+                type="Hryvinskyi\Llm\Model\Feature\FeatureRegistry"/>
+    <preference for="Hryvinskyi\Llm\Api\ProviderRegistryInterface"
+                type="Hryvinskyi\Llm\Model\Provider\ProviderRegistry"/>
+    <preference for="Hryvinskyi\Llm\Api\Protocol\ProtocolPoolInterface"
+                type="Hryvinskyi\Llm\Model\Protocol\ProtocolPool"/>
+    <preference for="Hryvinskyi\Llm\Api\SchemaRulesInterface"
+                type="Hryvinskyi\Llm\Model\Schema\SchemaRules"/>
+
+    <!--
+        What a provider's module declares for the settings screens, read from the provider registry: how the
+        provider is shown, and its models with their prices. The registry keeps those parts as declared; each reader
+        checks its own when it is built.
+    -->
+    <preference for="Hryvinskyi\Llm\Api\ProviderPresentationsInterface"
+                type="Hryvinskyi\Llm\Model\Provider\ProviderPresentations"/>
+    <preference for="Hryvinskyi\Llm\Api\ModelCatalogueInterface"
+                type="Hryvinskyi\Llm\Model\Provider\ModelCatalogue"/>
+    <preference for="Hryvinskyi\Llm\Model\Provider\DeclaredProviderDataInterface"
+                type="Hryvinskyi\Llm\Model\Provider\ProviderRegistry"/>
+
+    <!--
+        Prices and feature presentations. Whether a call is priced is asked of the model prices alone: the
+        provider's catalogue first, then the merchant's manual prices at hryvinskyi_llm/provider_<code>/manual_prices.
+        How a feature is shown is read from its declaration, with the fallback in place of what it leaves out.
+    -->
+    <preference for="Hryvinskyi\Llm\Api\ModelPricesInterface"
+                type="Hryvinskyi\Llm\Model\Price\ModelPrices"/>
+    <preference for="Hryvinskyi\Llm\Api\FeaturePresentationsInterface"
+                type="Hryvinskyi\Llm\Model\Feature\FeaturePresentations"/>
+
+    <!-- Settings: how a feature is served, whether a provider can be called, and what a merchant stored -->
+    <preference for="Hryvinskyi\Llm\Api\Protocol\FeatureSettingsInterface"
+                type="Hryvinskyi\Llm\Model\Settings\FeatureSettings"/>
+    <preference for="Hryvinskyi\Llm\Api\FeatureAvailabilityInterface"
+                type="Hryvinskyi\Llm\Model\Feature\FeatureAvailability"/>
+    <preference for="Hryvinskyi\Llm\Api\ProviderStatusInterface"
+                type="Hryvinskyi\Llm\Model\Connection\ProviderStatus"/>
+    <preference for="Hryvinskyi\Llm\Api\FeatureSettingRepositoryInterface"
+                type="Hryvinskyi\Llm\Model\Feature\FeatureSettingRepository"/>
+    <preference for="Hryvinskyi\Llm\Model\Settings\ProviderSettingsInterface"
+                type="Hryvinskyi\Llm\Model\Settings\ConfigProviderSettings"/>
+    <preference for="Hryvinskyi\Llm\Model\Settings\ModuleSettingsInterface"
+                type="Hryvinskyi\Llm\Model\Settings\ConfigModuleSettings"/>
+    <preference for="Hryvinskyi\Llm\Model\Settings\DeploymentSettingsInterface"
+                type="Hryvinskyi\Llm\Model\Settings\DeploymentSettings"/>
+    <!--
+        A feature's state, and what stops a call: the call flow and the state reader read one standing of the
+        feature, so a call and a state name the same thing; a provider that refused its stored key is paused
+    -->
+    <preference for="Hryvinskyi\Llm\Api\FeatureStateReaderInterface"
+                type="Hryvinskyi\Llm\Model\Feature\FeatureStateReader"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\FeatureStateInterface"
+                type="Hryvinskyi\Llm\Model\Data\FeatureStateValue"/>
+    <preference for="Hryvinskyi\Llm\Model\Feature\FeatureStateFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\FeatureStateFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Model\Settings\FeatureStandingsInterface"
+                type="Hryvinskyi\Llm\Model\Settings\FeatureSettings"/>
+    <preference for="Hryvinskyi\Llm\Model\Settings\FeatureStandingFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\FeatureStandingFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Model\Clock\MomentFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Clock\MomentFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Model\Health\ProviderHealthInterface"
+                type="Hryvinskyi\Llm\Model\Health\ProviderHealth"/>
+    <preference for="Hryvinskyi\Llm\Model\Health\ProviderHealthStoreInterface"
+                type="Hryvinskyi\Llm\Model\ResourceModel\ProviderHealth"/>
+    <!-- The limits every call keeps: how long its request waits, and how long its answer may be -->
+    <preference for="Hryvinskyi\Llm\Model\Settings\CallLimitsInterface"
+                type="Hryvinskyi\Llm\Model\Settings\CallLimits"/>
+    <!--
+        The monthly money budget, on top of each feature's daily limit: its settings, the month's spend and the
+        reservations of calls in flight (one table pair, the only SQL), and the cost of a call
+    -->
+    <preference for="Hryvinskyi\Llm\Model\Money\BudgetSettingsInterface"
+                type="Hryvinskyi\Llm\Model\Money\BudgetSettings"/>
+    <preference for="Hryvinskyi\Llm\Model\Money\MonthlyBudgetInterface"
+                type="Hryvinskyi\Llm\Model\Money\MonthlyBudget"/>
+    <preference for="Hryvinskyi\Llm\Model\Money\SpendStoreInterface"
+                type="Hryvinskyi\Llm\Model\ResourceModel\Spend"/>
+    <preference for="Hryvinskyi\Llm\Model\Money\SpendNoticeStoreInterface"
+                type="Hryvinskyi\Llm\Model\ResourceModel\Spend"/>
+    <preference for="Hryvinskyi\Llm\Model\Money\SpendRetentionInterface"
+                type="Hryvinskyi\Llm\Model\ResourceModel\Spend"/>
+    <preference for="Hryvinskyi\Llm\Model\Money\CostInterface"
+                type="Hryvinskyi\Llm\Model\Money\Cost"/>
+    <preference for="Hryvinskyi\Llm\Model\Money\CostFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\CostFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Model\Money\SpendTicketInterface"
+                type="Hryvinskyi\Llm\Model\Money\SpendTicket"/>
+    <preference for="Hryvinskyi\Llm\Model\Money\SpendTicketFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\SpendTicketFactoryAdapter"/>
+
+    <!-- The transport every protocol sends through, and the connection test -->
+    <preference for="Hryvinskyi\Llm\Api\Protocol\HttpTransportInterface"
+                type="Hryvinskyi\Llm\Model\Transport\HttpClientTransport"/>
+    <preference for="Hryvinskyi\Llm\Model\Transport\HostResolverInterface"
+                type="Hryvinskyi\Llm\Model\Transport\SystemHostResolver"/>
+    <preference for="Hryvinskyi\Llm\Model\Transport\SleeperInterface"
+                type="Hryvinskyi\Llm\Model\Transport\SystemSleeper"/>
+    <preference for="Hryvinskyi\Llm\Api\ConnectionTesterInterface"
+                type="Hryvinskyi\Llm\Model\Connection\ConnectionTester"/>
+    <!-- The model a call names: the connection rule builds with it, the usage page names a provider's model by it -->
+    <preference for="Hryvinskyi\Llm\Model\Connection\EffectiveModelInterface"
+                type="Hryvinskyi\Llm\Model\Connection\EffectiveModel"/>
+    <!--
+        The total timeout of each request a connection test sends, and the same number in the wording that tells
+        the merchant how long the test waited
+    -->
+    <type name="Hryvinskyi\Llm\Model\Connection\ConnectionTester">
+        <arguments>
+            <argument name="totalSeconds" xsi:type="const">Hryvinskyi\Llm\Model\Connection\ConnectionTester::TOTAL_SECONDS</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\Llm\Model\Connection\TestWording">
+        <arguments>
+            <argument name="totalSeconds" xsi:type="const">Hryvinskyi\Llm\Model\Connection\ConnectionTester::TOTAL_SECONDS</argument>
+        </arguments>
+    </type>
+
+    <!-- What every protocol shares: how an exchange ends a call before its body is read, and a safe token count -->
+    <preference for="Hryvinskyi\Llm\Api\Protocol\ExchangeEndingsInterface"
+                type="Hryvinskyi\Llm\Model\Protocol\ExchangeEndings"/>
+    <preference for="Hryvinskyi\Llm\Api\Protocol\TokenCountsInterface"
+                type="Hryvinskyi\Llm\Model\Protocol\TokenCounts"/>
+
+    <!-- The daily limit, the call journal and the clock both count by -->
+    <preference for="Hryvinskyi\Llm\Model\Clock\ClockInterface"
+                type="Hryvinskyi\Llm\Model\Clock\SystemClock"/>
+    <preference for="Hryvinskyi\Llm\Model\Budget\BudgetInterface"
+                type="Hryvinskyi\Llm\Model\Budget\Budget"/>
+    <preference for="Hryvinskyi\Llm\Model\Budget\BudgetStoreInterface"
+                type="Hryvinskyi\Llm\Model\ResourceModel\Budget"/>
+    <preference for="Hryvinskyi\Llm\Model\Budget\BudgetRetentionInterface"
+                type="Hryvinskyi\Llm\Model\ResourceModel\Budget"/>
+    <preference for="Hryvinskyi\Llm\Model\Journal\CallStoreInterface"
+                type="Hryvinskyi\Llm\Model\ResourceModel\Call"/>
+    <preference for="Hryvinskyi\Llm\Model\Journal\CallRetentionInterface"
+                type="Hryvinskyi\Llm\Model\ResourceModel\Call"/>
+    <preference for="Hryvinskyi\Llm\Model\Journal\JournalSettingsInterface"
+                type="Hryvinskyi\Llm\Model\Journal\JournalSettings"/>
+
+    <!-- Who asked and what a call was about: the core reads who asked itself, a consumer labels the subject -->
+    <preference for="Hryvinskyi\Llm\Api\Data\CallContextInterface"
+                type="Hryvinskyi\Llm\Model\Call\CallContext"/>
+    <preference for="Hryvinskyi\Llm\Api\CallContextFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\CallContextFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Model\Call\CallActorInterface"
+                type="Hryvinskyi\Llm\Model\Call\ApplicationCallActor"/>
+    <preference for="Hryvinskyi\Llm\Model\Call\AdminUserInterface"
+                type="Hryvinskyi\Llm\Model\Call\BackendAdminUser"/>
+    <preference for="Hryvinskyi\Llm\Model\Call\RuntimeInterface"
+                type="Hryvinskyi\Llm\Model\Call\PhpRuntime"/>
+    <type name="Hryvinskyi\Llm\Model\Call\BackendAdminUser">
+        <arguments>
+            <argument name="adminSession" xsi:type="object">Magento\Backend\Model\Auth\Session\Proxy</argument>
+        </arguments>
+    </type>
+
+    <!-- The usage read side: the month's figures from the daily usage and the month's money, the journal's lines -->
+    <preference for="Hryvinskyi\Llm\Model\Usage\UsageDayStoreInterface"
+                type="Hryvinskyi\Llm\Model\ResourceModel\UsageDay"/>
+    <preference for="Hryvinskyi\Llm\Model\Usage\UsageDayReaderInterface"
+                type="Hryvinskyi\Llm\Model\ResourceModel\UsageDay"/>
+    <preference for="Hryvinskyi\Llm\Model\Usage\UsageDayRetentionInterface"
+                type="Hryvinskyi\Llm\Model\ResourceModel\UsageDay"/>
+    <preference for="Hryvinskyi\Llm\Model\Usage\CallLogStoreInterface"
+                type="Hryvinskyi\Llm\Model\ResourceModel\CallLog"/>
+    <preference for="Hryvinskyi\Llm\Model\Usage\UsageFiguresFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\UsageFiguresFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Model\Usage\MonthSummaryInterface"
+                type="Hryvinskyi\Llm\Model\Usage\MonthSummary"/>
+    <preference for="Hryvinskyi\Llm\Model\Usage\FeatureUsageInterface"
+                type="Hryvinskyi\Llm\Model\Usage\FeatureUsage"/>
+    <preference for="Hryvinskyi\Llm\Model\Usage\DailyUsageInterface"
+                type="Hryvinskyi\Llm\Model\Usage\DailyUsage"/>
+    <preference for="Hryvinskyi\Llm\Model\Usage\CallLogInterface"
+                type="Hryvinskyi\Llm\Model\Usage\CallLog"/>
+    <preference for="Hryvinskyi\Llm\Model\Usage\CallDetailInterface"
+                type="Hryvinskyi\Llm\Model\Usage\CallDetails"/>
+    <preference for="Hryvinskyi\Llm\Model\Usage\ProviderActivityInterface"
+                type="Hryvinskyi\Llm\Model\Usage\ProviderActivity"/>
+
+    <!--
+        The Usage page: its island, created per request, and the reasons its attention strip may show, asked in order
+        of each rule's priority. A protocol module words a reason code only it ends a call with by adding a source
+        phrase under that code to the reason wording's phrases.
+    -->
+    <preference for="Hryvinskyi\Llm\Model\Usage\Answer\UsageIslandFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Usage\Answer\UsageIslandFactoryAdapter"/>
+    <type name="Hryvinskyi\Llm\Model\Usage\Answer\Attention\AttentionRules">
+        <arguments>
+            <argument name="rules" xsi:type="array">
+                <item name="budget_used_up" xsi:type="object">Hryvinskyi\Llm\Model\Usage\Answer\Attention\BudgetUsedUpRule</item>
+                <item name="key_refused" xsi:type="object">Hryvinskyi\Llm\Model\Usage\Answer\Attention\KeyRefusedRule</item>
+                <item name="budget_80" xsi:type="object">Hryvinskyi\Llm\Model\Usage\Answer\Attention\BudgetWarningRule</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- The decision maker and the text writer: the one flow every call runs through, and each ability's part -->
+    <preference for="Hryvinskyi\Llm\Api\DecisionMakerInterface"
+                type="Hryvinskyi\Llm\Model\Maker\DecisionMaker"/>
+    <preference for="Hryvinskyi\Llm\Api\TextWriterInterface"
+                type="Hryvinskyi\Llm\Model\Maker\TextWriter"/>
+    <preference for="Hryvinskyi\Llm\Model\Area\CallAreaInterface"
+                type="Hryvinskyi\Llm\Model\Area\ApplicationCallArea"/>
+    <preference for="Hryvinskyi\Llm\Model\Maker\GeneratedDecisionFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Maker\GeneratedDecisionFactoryAdapter"/>
+    <type name="Hryvinskyi\Llm\Model\Maker\DecisionMaker">
+        <arguments>
+            <argument name="decision" xsi:type="object">Hryvinskyi\Llm\Model\Maker\DecisionCall</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\Llm\Model\Maker\TextWriter">
+        <arguments>
+            <argument name="writing" xsi:type="object">Hryvinskyi\Llm\Model\Maker\WritingCall</argument>
+        </arguments>
+    </type>
+    <!-- How each kind of question is asked of a writing model and read back, under the kind's value -->
+    <type name="Hryvinskyi\Llm\Model\Maker\Shape\QuestionShapes">
+        <arguments>
+            <argument name="shapes" xsi:type="array">
+                <item name="yes_no" xsi:type="object">Hryvinskyi\Llm\Model\Maker\Shape\YesNoShape</item>
+                <item name="choice" xsi:type="object">Hryvinskyi\Llm\Model\Maker\Shape\ChoiceShape</item>
+            </argument>
+        </arguments>
+    </type>
+    <!--
+        The HTTP client the transport sends through: the cURL-backed one, for HTTP/2 and because it honours every
+        option the transport sets (the pinned address, the connect timeout, no proxy). It is this module's own
+        instance, not a preference for the client's interface, so no other module's client changes.
+    -->
+    <virtualType name="Hryvinskyi\Llm\Model\Transport\OutboundHttpClient"
+                 type="Symfony\Component\HttpClient\CurlHttpClient"/>
+    <type name="Hryvinskyi\Llm\Model\Transport\HttpClientAttempt">
+        <arguments>
+            <argument name="client" xsi:type="object">Hryvinskyi\Llm\Model\Transport\OutboundHttpClient</argument>
+            <argument name="connectSeconds" xsi:type="number">5</argument>
+        </arguments>
+    </type>
+    <!--
+        The total timeout of a request that names none and whose connection carries none. A connection the
+        resolver builds carries the store's "Give up after" setting (hryvinskyi_llm/limits/timeout), so that
+        setting is what normally decides; this number is the fallback.
+    -->
+    <type name="Hryvinskyi\Llm\Model\Transport\HttpClientTransport">
+        <arguments>
+            <argument name="totalSeconds" xsi:type="number">30</argument>
+        </arguments>
+    </type>
+
+    <!-- Values: the factories Magento generates for these interfaces create the preferred class -->
+    <preference for="Hryvinskyi\Llm\Api\Data\QuestionInterface"
+                type="Hryvinskyi\Llm\Model\Data\Question"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\DecisionRequestInterface"
+                type="Hryvinskyi\Llm\Model\Data\DecisionRequest"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ThresholdsInterface"
+                type="Hryvinskyi\Llm\Model\Data\Thresholds"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\UsageInterface"
+                type="Hryvinskyi\Llm\Model\Data\Usage"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\DecisionResultInterface"
+                type="Hryvinskyi\Llm\Model\Data\DecisionResult"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\WritingRequestInterface"
+                type="Hryvinskyi\Llm\Model\Data\WritingRequest"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\WritingResultInterface"
+                type="Hryvinskyi\Llm\Model\Data\WritingResult"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ProviderInterface"
+                type="Hryvinskyi\Llm\Model\Provider\Provider"/>
+    <preference for="Hryvinskyi\Llm\Api\Protocol\ConnectionInterface"
+                type="Hryvinskyi\Llm\Model\Data\Connection"/>
+    <preference for="Hryvinskyi\Llm\Api\Protocol\ResolvedSettingsInterface"
+                type="Hryvinskyi\Llm\Model\Data\ResolvedSettings"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ProviderStatusInterface"
+                type="Hryvinskyi\Llm\Model\Data\ProviderStatus"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\FeatureSettingInterface"
+                type="Hryvinskyi\Llm\Model\Feature\FeatureSetting"/>
+    <preference for="Hryvinskyi\Llm\Api\Protocol\HttpRequestInterface"
+                type="Hryvinskyi\Llm\Model\Transport\HttpRequest"/>
+    <preference for="Hryvinskyi\Llm\Api\Protocol\HttpExchangeInterface"
+                type="Hryvinskyi\Llm\Model\Transport\HttpExchange"/>
+    <preference for="Hryvinskyi\Llm\Api\Protocol\ExchangeEndingInterface"
+                type="Hryvinskyi\Llm\Model\Data\ExchangeEnding"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ConnectionTestResultInterface"
+                type="Hryvinskyi\Llm\Model\Connection\ConnectionTestResult"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\CallRecordInterface"
+                type="Hryvinskyi\Llm\Model\Journal\CallRecord"/>
+    <preference for="Hryvinskyi\Llm\Api\Protocol\ModelPageInterface"
+                type="Hryvinskyi\Llm\Model\Data\ModelPage"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ProviderPresentationInterface"
+                type="Hryvinskyi\Llm\Model\Data\ProviderPresentation"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ModelInfoInterface"
+                type="Hryvinskyi\Llm\Model\Data\ModelInfo"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ModelPriceInterface"
+                type="Hryvinskyi\Llm\Model\Data\ModelPrice"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\PriceQuoteInterface"
+                type="Hryvinskyi\Llm\Model\Data\PriceQuote"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\FeaturePresentationInterface"
+                type="Hryvinskyi\Llm\Model\Data\FeaturePresentation"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\TryLinkInterface"
+                type="Hryvinskyi\Llm\Model\Data\TryLink"/>
+
+    <!-- Typed factory ports, each a thin adapter over the generated factories -->
+    <preference for="Hryvinskyi\Llm\Api\Data\QuestionFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\QuestionFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\DecisionRequestFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\DecisionRequestFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\WritingRequestFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\WritingRequestFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ThresholdsFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\ThresholdsFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\UsageFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\UsageFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\AnswerFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\AnswerFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\DecisionResultFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\DecisionResultFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\WritingResultFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\WritingResultFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ProviderFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\ProviderFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Protocol\ConnectionFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\ConnectionFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Protocol\ResolvedSettingsFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\ResolvedSettingsFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ProviderStatusFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\ProviderStatusFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\FeatureSettingFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\FeatureSettingFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Protocol\HttpRequestFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\HttpRequestFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Protocol\HttpExchangeFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\HttpExchangeFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Protocol\ExchangeEndingFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\ExchangeEndingFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ConnectionTestResultFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\ConnectionTestResultFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\CallRecordFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\CallRecordFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Protocol\ModelPageFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\ModelPageFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ProviderPresentationFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\ProviderPresentationFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ModelInfoFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\ModelInfoFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ModelPriceFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\ModelPriceFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Model\Price\PriceQuoteFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\PriceQuoteFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Model\Feature\FeaturePresentationFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\FeaturePresentationFactoryAdapter"/>
+
+    <!-- The setup wizard's connection: its slice, and the saver that writes it in one section write -->
+    <preference for="Hryvinskyi\Llm\Model\Wizard\ConnectionSliceInterface"
+                type="Hryvinskyi\Llm\Model\Wizard\ConnectionSlice"/>
+    <preference for="Hryvinskyi\Llm\Model\Wizard\ConnectionSaverInterface"
+                type="Hryvinskyi\Llm\Model\Wizard\ConnectionSaver"/>
+
+    <!-- The usage of a call that answered nothing: an unanswered result carries it -->
+    <virtualType name="Hryvinskyi\Llm\Model\Data\NoUsage" type="Hryvinskyi\Llm\Model\Data\Usage">
+        <arguments>
+            <argument name="inputTokens" xsi:type="number">0</argument>
+            <argument name="outputTokens" xsi:type="number">0</argument>
+            <argument name="requests" xsi:type="number">0</argument>
+        </arguments>
+    </virtualType>
+    <type name="Hryvinskyi\Llm\Model\Data\Factory\DecisionResultFactoryAdapter">
+        <arguments>
+            <argument name="noUsage" xsi:type="object">Hryvinskyi\Llm\Model\Data\NoUsage</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\Llm\Model\Data\Factory\WritingResultFactoryAdapter">
+        <arguments>
+            <argument name="noUsage" xsi:type="object">Hryvinskyi\Llm\Model\Data\NoUsage</argument>
+        </arguments>
+    </type>
+
+    <!--
+        Extension points. Other modules add items to these six arguments from their own global etc/di.xml:
+        an area di.xml (frontend, adminhtml, webapi_rest, ...) that names one of them replaces the whole list
+        in that area instead of adding to it.
+        - features: item name = the feature's key, item = a virtual type of Hryvinskyi\Llm\Model\Feature\Feature
+          with the arguments key, label, ability (decision or writing), moduleName, disclosure and, for another
+          limit than 200 attempts a day, defaultDailyLimit; and, for how the screens show it, each optional:
+          moduleLabel, icon (a Material Symbols name), description, places (an array of phrases), trigger (button
+          or background), typicalInputTokens, typicalOutputTokens, resultNote, tryRoute with tryLabel (an admin
+          route front/controller/action and its phrase, both or neither) and sample (an implementation of
+          Hryvinskyi\Llm\Api\FeatureSampleInterface); Hryvinskyi\Llm\Api\FeaturePresentationsInterface says what
+          each falls back to;
+        - providers: item name = the provider code, item = an array with label, protocol, abilities (an array of
+          decision and/or writing), default_endpoint, default_model, requires_credential (default true) and
+          requires_endpoint (default false); and, for the settings screens, presentation (an array with
+          description, icon, key_hint, console_hint and sort_order), models (item name = the model id, item = an
+          array with description, context_tokens, price_in and price_out in US dollars per million tokens as
+          decimal strings, recommended and aliases) and prices_as_of (YYYY-MM-DD, required when a model has a
+          price); Hryvinskyi\Llm\Api\ProviderPresentationsInterface and ModelCatalogueInterface say each rule;
+        - decisionProtocols, writingProtocols: item name = the protocol code, item = the protocol's adapter;
+        - probes: item name = the protocol code, item = the protocol's connection probe (an implementation of
+          Hryvinskyi\Llm\Api\Protocol\ConnectionProbeInterface), the cheapest request that tests a connection;
+        - listings: item name = the protocol code, item = the protocol's model listing (an implementation of
+          Hryvinskyi\Llm\Api\Protocol\ModelListingInterface). When a protocol has one, the connection test is the
+          listing: it sends no model and answers with the model ids the credential can use; the probe then serves
+          no test.
+    -->
+    <type name="Hryvinskyi\Llm\Model\Feature\FeatureRegistry">
+        <arguments>
+            <argument name="features" xsi:type="array"/>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\Llm\Model\Provider\ProviderRegistry">
+        <arguments>
+            <argument name="providers" xsi:type="array"/>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\Llm\Model\Protocol\ProtocolPool">
+        <arguments>
+            <argument name="decisionProtocols" xsi:type="array"/>
+            <argument name="writingProtocols" xsi:type="array"/>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\Llm\Model\Connection\ProbePool">
+        <arguments>
+            <argument name="probes" xsi:type="array"/>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\Llm\Model\Connection\ListingPool">
+        <arguments>
+            <argument name="listings" xsi:type="array"/>
+        </arguments>
+    </type>
+
+    <!--
+        Extension point: every call to a model that got as far as a provider is told to each listener of this
+        pool, whatever its outcome. Another module adds an item to the `listeners` argument from its own global
+        etc/di.xml (an area di.xml would replace the list in that area): item name = a name of its own, item = an
+        implementation of Hryvinskyi\Llm\Api\CallListenerInterface. A listener that throws is logged and the
+        others are still told. The journal, the daily usage and the providers' health are the module's own listeners.
+    -->
+    <type name="Hryvinskyi\Llm\Model\Journal\CallListeners">
+        <arguments>
+            <argument name="listeners" xsi:type="array">
+                <item name="journal" xsi:type="object">Hryvinskyi\Llm\Model\Journal\CallJournal</item>
+                <item name="usage_day" xsi:type="object">Hryvinskyi\Llm\Model\Journal\UsageDayListener</item>
+                <item name="provider_health" xsi:type="object">Hryvinskyi\Llm\Model\Health\ProviderHealthListener</item>
+            </argument>
+        </arguments>
+    </type>
+    <!--
+        The AI models setup wizard: its definition, the step plug-in and its phrases, and the connection item the
+        plug-in edits. The connection is saved by this module's own endpoint, never as the wizard's settings: a key is
+        bound to the endpoint saved in the same write, so the two are written together.
+    -->
+    <type name="Hryvinskyi\AdminSetupWizard\Model\Wizard\WizardDefinitions">
+        <arguments>
+            <argument name="definitions" xsi:type="array">
+                <item name="ai_models" xsi:type="array">
+                    <item name="title" xsi:type="string" translate="true">Set up AI Models</item>
+                    <item name="breadcrumbs" xsi:type="array">
+                        <item name="module" xsi:type="string" translate="true">AI Models</item>
+                        <item name="setup" xsi:type="string" translate="true">Setup</item>
+                    </item>
+                    <item name="icon" xsi:type="string">bolt</item>
+                    <item name="acl_resource" xsi:type="string">Hryvinskyi_Llm::setup</item>
+                    <item name="menu_id" xsi:type="string">Hryvinskyi_Llm::setup</item>
+                    <item name="config_section" xsi:type="string">hryvinskyi_llm</item>
+                    <item name="close_route" xsi:type="const">Hryvinskyi\Llm\Model\Usage\Answer\UsageRoutes::PAGE</item>
+                    <item name="reach" xsi:type="string">default</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+    <virtualType name="HryvinskyiLlmWizardContribution"
+                 type="Hryvinskyi\AdminSetupWizard\Model\Page\Contribution">
+        <arguments>
+            <argument name="phrases" xsi:type="array">
+                <item name="llm.wizard.badge.connected" xsi:type="string" translate="true">Connected</item>
+                <item name="llm.wizard.badge.not_connected" xsi:type="string" translate="true">Not connected</item>
+                <item name="llm.wizard.connect.card" xsi:type="string" translate="true">%1 API key</item>
+                <item name="llm.wizard.connect.console" xsi:type="string" translate="true">The key or token your service expects.</item>
+                <item name="llm.wizard.connect.endpoint.help" xsi:type="string" translate="true">The base address of the service, as its documentation gives it.</item>
+                <item name="llm.wizard.connect.endpoint.label" xsi:type="string" translate="true">Base URL</item>
+                <item name="llm.wizard.connect.endpoint.locked" xsi:type="string" translate="true">The address is set by the deployment configuration. Change it there.</item>
+                <item name="llm.wizard.connect.key.again" xsi:type="string" translate="true">Enter the key again for the new address.</item>
+                <item name="llm.wizard.connect.key.help" xsi:type="string" translate="true">Stored encrypted. After saving it is never shown again: this page only says whether a key is set.</item>
+                <item name="llm.wizard.connect.key.hint" xsi:type="string" translate="true">A key of this provider looks like %1…</item>
+                <item name="llm.wizard.connect.key.label" xsi:type="string" translate="true">API key</item>
+                <item name="llm.wizard.connect.key.locked" xsi:type="string" translate="true">The key is set by the deployment configuration. Change it there; the test still works with it.</item>
+                <item name="llm.wizard.connect.key.saved" xsi:type="string" translate="true">A key is saved. Type a new one to replace it.</item>
+                <item name="llm.wizard.connect.key.short" xsi:type="string" translate="true">Keys of this provider are longer: type at least %1 characters.</item>
+                <item name="llm.wizard.connect.pick_first" xsi:type="string" translate="true">Pick a provider in the first step.</item>
+                <item name="llm.wizard.connect.test.again" xsi:type="string" translate="true">Test again</item>
+                <item name="llm.wizard.connect.test.note_lists" xsi:type="string" translate="true">One request that lists the models the key can use; no model is asked anything.</item>
+                <item name="llm.wizard.connect.test.note_probe" xsi:type="string" translate="true">One short request to the provider's model.</item>
+                <item name="llm.wizard.connect.test.running" xsi:type="string" translate="true">Testing…</item>
+                <item name="llm.wizard.connect.test.start" xsi:type="string" translate="true">Test the connection</item>
+                <item name="llm.wizard.issue.pick_provider" xsi:type="string" translate="true">Pick a provider to continue.</item>
+                <item name="llm.wizard.issue.test_connection" xsi:type="string" translate="true">Test the connection to continue.</item>
+                <item name="llm.wizard.leaves.needed" xsi:type="string" translate="true">Only what a switched-on feature needs for its request, and only when the feature asks.</item>
+                <item name="llm.wizard.leaves.title" xsi:type="string" translate="true">What leaves the shop</item>
+                <item name="llm.wizard.leaves.usage" xsi:type="string" translate="true">Every request is listed under Usage with exactly what was sent.</item>
+                <item name="llm.wizard.provider.card" xsi:type="string" translate="true">Provider</item>
+                <item name="llm.wizard.provider.card_note" xsi:type="string" translate="true">One at a time. Switching later keeps the usage history.</item>
+                <item name="llm.wizard.provider.none" xsi:type="string" translate="true">No provider that writes is installed. Install a provider module, then open this page again.</item>
+                <item name="llm.wizard.review.credential" xsi:type="string" translate="true">API key</item>
+                <item name="llm.wizard.review.decision_provider" xsi:type="string" translate="true">Decision provider</item>
+                <item name="llm.wizard.review.enabled" xsi:type="string" translate="true">AI Models</item>
+                <item name="llm.wizard.review.endpoint" xsi:type="string" translate="true">Base URL</item>
+                <item name="llm.wizard.review.model" xsi:type="string" translate="true">Default model</item>
+                <item name="llm.wizard.review.provider" xsi:type="string" translate="true">Provider</item>
+                <item name="llm.wizard.review.strong_model" xsi:type="string" translate="true">Stronger model</item>
+                <item name="llm.wizard.saved.title" xsi:type="string" translate="true">Saved. AI Models is connected.</item>
+                <item name="llm.wizard.saved.try.title" xsi:type="string" translate="true">Try it</item>
+                <item name="llm.wizard.saved.usage.action" xsi:type="string" translate="true">Open Usage</item>
+                <item name="llm.wizard.saved.usage.meta" xsi:type="string" translate="true">Usage lists every request with what was sent, what came back and what it cost.</item>
+                <item name="llm.wizard.saved.usage.title" xsi:type="string" translate="true">Watch the spending</item>
+                <item name="llm.wizard.scope" xsi:type="string" translate="true">Global: one connection for every website and store view.</item>
+                <item name="llm.wizard.status.failed.expired" xsi:type="string" translate="true">Your admin session has ended. Sign in again, then test again.</item>
+                <item name="llm.wizard.status.failed.forbidden" xsi:type="string" translate="true">Your role may not set up AI Models.</item>
+                <item name="llm.wizard.status.failed.network" xsi:type="string" translate="true">The store could not be reached. Check the connection, then test again.</item>
+                <item name="llm.wizard.status.failed.rejected" xsi:type="string" translate="true">The store refused the test request. Reload the page, then test again.</item>
+                <item name="llm.wizard.status.failed.server" xsi:type="string" translate="true">The store could not run the test. Test again; if it fails again, the store's log says why.</item>
+                <item name="llm.wizard.status.failed.timeout" xsi:type="string" translate="true">The test took too long to come back. Test again.</item>
+                <item name="llm.wizard.status.failed.word" xsi:type="string" translate="true">Test not run</item>
+                <item name="llm.wizard.status.idle.note" xsi:type="string" translate="true">Enter the key and test it.</item>
+                <item name="llm.wizard.status.idle.word" xsi:type="string" translate="true">Not tested</item>
+                <item name="llm.wizard.status.line" xsi:type="string" translate="true">Last answer</item>
+                <item name="llm.wizard.status.none" xsi:type="string" translate="true">—</item>
+                <item name="llm.wizard.status.stored.note" xsi:type="string" translate="true">The saved settings reach this provider.</item>
+                <item name="llm.wizard.status.stored.word" xsi:type="string" translate="true">Connected</item>
+                <item name="llm.wizard.status.testing.note" xsi:type="string" translate="true">Asking the provider.</item>
+                <item name="llm.wizard.status.testing.word" xsi:type="string" translate="true">Testing…</item>
+                <item name="llm.wizard.status.title" xsi:type="string" translate="true">Connection</item>
+                <item name="llm.wizard.step.connect.intro" xsi:type="string" translate="true">An API key from the provider's console. It is tested before anything is saved.</item>
+                <item name="llm.wizard.step.connect.title" xsi:type="string" translate="true">Connect</item>
+                <item name="llm.wizard.step.provider.intro" xsi:type="string" translate="true">Modules ask AI Models for small pieces of text. Pick the provider whose models should write them.</item>
+                <item name="llm.wizard.step.provider.title" xsi:type="string" translate="true">Provider</item>
+                <item name="llm.wizard.value.default_model" xsi:type="string" translate="true">The provider's default</item>
+                <item name="llm.wizard.value.key_replaced" xsi:type="string" translate="true">Replaced · stored encrypted</item>
+                <item name="llm.wizard.value.key_set" xsi:type="string" translate="true">Set · stored encrypted</item>
+                <item name="llm.wizard.value.key_stored" xsi:type="string" translate="true">Set</item>
+                <item name="llm.wizard.value.not_set" xsi:type="string" translate="true">Not set</item>
+                <item name="llm.wizard.value.off" xsi:type="string" translate="true">Off</item>
+                <item name="llm.wizard.value.on" xsi:type="string" translate="true">On</item>
+                <item name="llm.wizard.buys.count" xsi:type="string" translate="true">about %1</item>
+                <item name="llm.wizard.buys.no_budget" xsi:type="string" translate="true">No budget set</item>
+                <item name="llm.wizard.buys.no_feature" xsi:type="string" translate="true">No installed feature runs from a button.</item>
+                <item name="llm.wizard.buys.no_price" xsi:type="string" translate="true">Prices are not known for this model.</item>
+                <item name="llm.wizard.buys.not_amount" xsi:type="string" translate="true">The budget is not an amount</item>
+                <item name="llm.wizard.buys.note" xsi:type="string" translate="true">One request costs about %1 with the model chosen for it.</item>
+                <item name="llm.wizard.buys.title" xsi:type="string" translate="true">What the budget buys</item>
+                <item name="llm.wizard.buys.unit" xsi:type="string" translate="true">requests of “%1” a month</item>
+                <item name="llm.wizard.cost.note.catalogue" xsi:type="string" translate="true">With %1, from the provider's price list. Prices as of %2. The provider's invoice is what counts.</item>
+                <item name="llm.wizard.cost.note.manual" xsi:type="string" translate="true">With %1. Prices you entered. The provider's invoice is what counts.</item>
+                <item name="llm.wizard.cost.note.no_model" xsi:type="string" translate="true">Pick a default model to see the cost.</item>
+                <item name="llm.wizard.cost.note.none" xsi:type="string" translate="true">Prices are not known for this model, so Usage counts tokens only and no monthly budget applies. Enter its prices to count the cost.</item>
+                <item name="llm.wizard.cost.title" xsi:type="string" translate="true">What one request costs</item>
+                <item name="llm.wizard.cost.tokens" xsi:type="string" translate="true">about %1 tokens in, %2 out</item>
+                <item name="llm.wizard.features.card" xsi:type="string" translate="true">Features</item>
+                <item name="llm.wizard.features.none" xsi:type="string" translate="true">No installed module registers a feature yet.</item>
+                <item name="llm.wizard.features.places" xsi:type="string" translate="true">Used in: %1</item>
+                <item name="llm.wizard.features.sends" xsi:type="string" translate="true">What it sends</item>
+                <item name="llm.wizard.features.sends_none" xsi:type="string" translate="true">This feature gives no example of what it sends.</item>
+                <item name="llm.wizard.features.subtitle" xsi:type="string" translate="true">Installed modules register what they can use AI Models for. Each one says when it runs.</item>
+                <item name="llm.wizard.features.tier.default" xsi:type="string" translate="true">Default model</item>
+                <item name="llm.wizard.features.tier.label" xsi:type="string" translate="true">Model for %1</item>
+                <item name="llm.wizard.features.tier.no_stronger" xsi:type="string" translate="true">Set a stronger model in the Models step to point a feature at it.</item>
+                <item name="llm.wizard.features.tier.pinned" xsi:type="string" translate="true">Served by %1, set on the configuration page</item>
+                <item name="llm.wizard.features.tier.stronger" xsi:type="string" translate="true">Stronger model</item>
+                <item name="llm.wizard.features.trigger.background" xsi:type="string" translate="true">Runs in the background on a schedule</item>
+                <item name="llm.wizard.features.trigger.button" xsi:type="string" translate="true">Runs when someone presses a button</item>
+                <item name="llm.wizard.issue.daily_limit" xsi:type="string" translate="true">Enter a daily limit of %1 from 1 to 1000000.</item>
+                <item name="llm.wizard.issue.enter_model" xsi:type="string" translate="true">Enter a model ID.</item>
+                <item name="llm.wizard.issue.model_format" xsi:type="string" translate="true">A model ID holds only letters, digits and . _ : / - (at most 128 characters).</item>
+                <item name="llm.wizard.issue.price_invalid" xsi:type="string" translate="true">Correct the prices you entered.</item>
+                <item name="llm.wizard.issue.same_models" xsi:type="string" translate="true">Choose a stronger model other than the default model.</item>
+                <item name="llm.wizard.limits.at_limit.label" xsi:type="string" translate="true">When the budget is used up</item>
+                <item name="llm.wizard.limits.at_limit.pause" xsi:type="string" translate="true">Their buttons say why and link to this page. Nothing else in the shop is affected.</item>
+                <item name="llm.wizard.limits.at_limit.warn" xsi:type="string" translate="true">Requests continue; Usage and the admin notifications show the overrun.</item>
+                <item name="llm.wizard.limits.budget.label" xsi:type="string" translate="true">Monthly budget</item>
+                <item name="llm.wizard.limits.budget.note" xsi:type="string" translate="true">US dollars per calendar month (UTC), estimated from the provider's price list.</item>
+                <item name="llm.wizard.limits.budget.note_manual" xsi:type="string" translate="true">US dollars per calendar month (UTC), estimated from the prices you entered.</item>
+                <item name="llm.wizard.limits.budget_kept" xsi:type="string" translate="true">The budget stored, $%1, stays and applies again once the model has a price.</item>
+                <item name="llm.wizard.limits.card" xsi:type="string" translate="true">Limits</item>
+                <item name="llm.wizard.limits.daily.help" xsi:type="string" translate="true">Attempts per UTC day, from 1 to 1000000. A feature at its limit waits for the next day.</item>
+                <item name="llm.wizard.limits.daily.none" xsi:type="string" translate="true">No limit now; type a number to set one.</item>
+                <item name="llm.wizard.limits.daily.toggle" xsi:type="string" translate="true">Daily limit per feature</item>
+                <item name="llm.wizard.limits.daily.unit" xsi:type="string" translate="true">a day</item>
+                <item name="llm.wizard.limits.max_output.help" xsi:type="string" translate="true">About 300 words at 400 tokens.</item>
+                <item name="llm.wizard.limits.max_output.label" xsi:type="string" translate="true">Longest answer</item>
+                <item name="llm.wizard.limits.no_budget" xsi:type="string" translate="true">Without a budget only each feature's daily limit stops the spending. Usage still shows it.</item>
+                <item name="llm.wizard.limits.no_price" xsi:type="string" translate="true">No monthly budget: the price of %1 is not known. Enter its prices in the Models step, or each feature's daily limit applies alone.</item>
+                <item name="llm.wizard.limits.strong_unpriced" xsi:type="string" translate="true">Requests on %1 have no known price and are not counted in the budget.</item>
+                <item name="llm.wizard.limits.subtitle" xsi:type="string" translate="true">A ceiling on what the provider can bill, and on a single request.</item>
+                <item name="llm.wizard.limits.timeout.help" xsi:type="string" translate="true">The button that asked shows “No answer” and can be pressed again.</item>
+                <item name="llm.wizard.limits.timeout.label" xsi:type="string" translate="true">Give up after</item>
+                <item name="llm.wizard.limits.to_models" xsi:type="string" translate="true">Go to Models</item>
+                <item name="llm.wizard.limits.warn_80.help" xsi:type="string" translate="true">A message in the admin notifications and on the Usage page.</item>
+                <item name="llm.wizard.limits.warn_80.label" xsi:type="string" translate="true">Warn at 80% of the budget</item>
+                <item name="llm.wizard.models.card" xsi:type="string" translate="true">Models</item>
+                <item name="llm.wizard.models.card.listed" xsi:type="string" translate="true">Models your key can use: %1</item>
+                <item name="llm.wizard.models.card.manual" xsi:type="string" translate="true">Entered by hand</item>
+                <item name="llm.wizard.models.context" xsi:type="string" translate="true">%1 tokens of context</item>
+                <item name="llm.wizard.models.default.help" xsi:type="string" translate="true">Used by every feature unless the feature asks for the stronger one.</item>
+                <item name="llm.wizard.models.default.label" xsi:type="string" translate="true">Default model</item>
+                <item name="llm.wizard.models.manual.default.help" xsi:type="string" translate="true">Leave it empty for the provider's default model.</item>
+                <item name="llm.wizard.models.manual.default.label" xsi:type="string" translate="true">Default model ID</item>
+                <item name="llm.wizard.models.manual.notice_none" xsi:type="string" translate="true">This endpoint lists no model your key can use, so enter the model ID as the endpoint expects it.</item>
+                <item name="llm.wizard.models.manual.notice_probe" xsi:type="string" translate="true">This provider does not list its models, so enter the model ID as it expects it.</item>
+                <item name="llm.wizard.models.manual.notice_untested" xsi:type="string" translate="true">Test the connection in the Connect step to choose from the models your key can use, or enter the model ID.</item>
+                <item name="llm.wizard.models.manual.strong.add" xsi:type="string" translate="true">Add a stronger model</item>
+                <item name="llm.wizard.models.manual.strong.label" xsi:type="string" translate="true">Stronger model ID</item>
+                <item name="llm.wizard.models.other.label" xsi:type="string" translate="true">Another model your key can use</item>
+                <item name="llm.wizard.models.other.none" xsi:type="string" translate="true">—</item>
+                <item name="llm.wizard.models.price" xsi:type="string" translate="true">$%1 in, $%2 out per million tokens</item>
+                <item name="llm.wizard.models.price_unknown" xsi:type="string" translate="true">Price not known</item>
+                <item name="llm.wizard.models.recommended" xsi:type="string" translate="true">Recommended</item>
+                <item name="llm.wizard.models.strong.help" xsi:type="string" translate="true">Optional. A feature can be pointed at it in the next step.</item>
+                <item name="llm.wizard.models.strong.label" xsi:type="string" translate="true">Stronger model</item>
+                <item name="llm.wizard.models.strong.none" xsi:type="string" translate="true">None</item>
+                <item name="llm.wizard.prices.enter" xsi:type="string" translate="true">Enter its prices</item>
+                <item name="llm.wizard.prices.entered" xsi:type="string" translate="true">$%1 in, $%2 out per million tokens · entered by you</item>
+                <item name="llm.wizard.prices.error.format" xsi:type="string" translate="true">Enter each price as US dollars per million tokens, such as 1.25 (up to three decimals).</item>
+                <item name="llm.wizard.prices.error.one_missing" xsi:type="string" translate="true">Enter both prices, or neither.</item>
+                <item name="llm.wizard.prices.error.too_high" xsi:type="string" translate="true">A price is at most 10000 US dollars per million tokens.</item>
+                <item name="llm.wizard.prices.help" xsi:type="string" translate="true">From your provider's price list. Used to count the cost and apply the monthly budget.</item>
+                <item name="llm.wizard.prices.in" xsi:type="string" translate="true">Input, $ per million tokens</item>
+                <item name="llm.wizard.prices.out" xsi:type="string" translate="true">Output, $ per million tokens</item>
+                <item name="llm.wizard.review.feature_limit" xsi:type="string" translate="true">Daily limit of %1</item>
+                <item name="llm.wizard.review.feature_tier" xsi:type="string" translate="true">%1 uses</item>
+                <item name="llm.wizard.review.prices" xsi:type="string" translate="true">Prices of %1</item>
+                <item name="llm.wizard.step.features.intro" xsi:type="string" translate="true">Every feature can be switched off or pointed at the stronger model.</item>
+                <item name="llm.wizard.step.features.title" xsi:type="string" translate="true">Features</item>
+                <item name="llm.wizard.step.limits.intro" xsi:type="string" translate="true">A monthly budget and what happens when it is used up.</item>
+                <item name="llm.wizard.step.limits.title" xsi:type="string" translate="true">Limits</item>
+                <item name="llm.wizard.step.models.intro" xsi:type="string" translate="true">The models your key can use. The requests are short, so the smallest one is usually the right one.</item>
+                <item name="llm.wizard.step.models.title" xsi:type="string" translate="true">Models</item>
+                <item name="llm.wizard.summary.budget" xsi:type="string" translate="true">$%1 a month</item>
+                <item name="llm.wizard.summary.features" xsi:type="string" translate="true">%1 of %2 features on</item>
+                <item name="llm.wizard.summary.no_budget" xsi:type="string" translate="true">No budget</item>
+                <item name="llm.wizard.summary.not_amount" xsi:type="string" translate="true">Not an amount</item>
+                <item name="llm.wizard.value.no_limit" xsi:type="string" translate="true">No limit</item>
+                <item name="llm.wizard.value.per_day" xsi:type="string" translate="true">%1 a day</item>
+                <item name="llm.wizard.value.removed" xsi:type="string" translate="true">Removed</item>
+            </argument>
+            <argument name="plugins" xsi:type="array">
+                <item name="ai_models" xsi:type="string">@hryvinskyi/llm-ai-wizard</item>
+            </argument>
+            <argument name="imports" xsi:type="array">
+                <item name="@hryvinskyi/llm-ai-wizard" xsi:type="string">Hryvinskyi_Llm::js/ai-wizard/plugin.js</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="Hryvinskyi\AdminSetupWizard\Model\Page\Contributions">
+        <arguments>
+            <argument name="contributions" xsi:type="array">
+                <item name="ai_models" xsi:type="array">
+                    <item name="llm_setup" xsi:type="object">HryvinskyiLlmWizardContribution</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+    <!--
+        The AI models wizard's limits step: the module's own limits settings, each saved through its own save rule.
+        The monthly budget takes up to seven digits of dollars and two of cents, or nothing for no budget.
+    -->
+    <type name="Hryvinskyi\AdminSetupWizard\Model\Setting\SettingDescriptors">
+        <arguments>
+            <argument name="descriptors" xsi:type="array">
+                <item name="ai_models" xsi:type="array">
+                    <item name="monthly_budget" xsi:type="array">
+                        <item name="path" xsi:type="string">hryvinskyi_llm/limits/monthly_budget</item>
+                        <item name="kind" xsi:type="string">text</item>
+                        <item name="step" xsi:type="string">limits</item>
+                        <item name="pattern" xsi:type="string">/^\d{1,7}(\.\d{1,2})?$/D</item>
+                    </item>
+                    <item name="at_limit" xsi:type="array">
+                        <item name="path" xsi:type="string">hryvinskyi_llm/limits/at_limit</item>
+                        <item name="kind" xsi:type="string">choice</item>
+                        <item name="step" xsi:type="string">limits</item>
+                    </item>
+                    <item name="warn_80" xsi:type="array">
+                        <item name="path" xsi:type="string">hryvinskyi_llm/limits/warn_80</item>
+                        <item name="kind" xsi:type="string">flag</item>
+                        <item name="step" xsi:type="string">limits</item>
+                    </item>
+                    <item name="max_output_tokens" xsi:type="array">
+                        <item name="path" xsi:type="string">hryvinskyi_llm/limits/max_output_tokens</item>
+                        <item name="kind" xsi:type="string">choice</item>
+                        <item name="step" xsi:type="string">limits</item>
+                    </item>
+                    <item name="timeout" xsi:type="array">
+                        <item name="path" xsi:type="string">hryvinskyi_llm/limits/timeout</item>
+                        <item name="kind" xsi:type="string">choice</item>
+                        <item name="step" xsi:type="string">limits</item>
+                    </item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\AdminSetupWizard\Model\Item\DraftItems">
+        <arguments>
+            <argument name="draftItems" xsi:type="array">
+                <item name="ai_models" xsi:type="array">
+                    <item name="connection" xsi:type="object">Hryvinskyi\Llm\Model\Wizard\ConnectionItem</item>
+                    <item name="features" xsi:type="object">Hryvinskyi\Llm\Model\Wizard\FeaturesItem</item>
+                </item>
+            </argument>
+        </arguments>
+    </type>
+</config>

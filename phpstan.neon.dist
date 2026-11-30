@@ -1,0 +1,58 @@
+parameters:
+    level: 10
+    paths:
+        - .
+    excludePaths:
+        - vendor (?)
+        - Test/Js/node_modules (?)
+        - frontend/*/node_modules (?)
+    bootstrapFiles:
+        - ../../../../vendor/autoload.php
+        - ../../../../dev/tests/integration/framework/autoload.php
+    scanFiles:
+        - Test/phpstan/generated/CallRecordInterfaceFactory.php
+        - Test/phpstan/generated/ChoiceAnswerFactory.php
+        - Test/phpstan/generated/ConnectionInterfaceFactory.php
+        - Test/phpstan/generated/ConnectionTestResultInterfaceFactory.php
+        - Test/phpstan/generated/DecisionRequestInterfaceFactory.php
+        - Test/phpstan/generated/DecisionResultInterfaceFactory.php
+        - Test/phpstan/generated/ExchangeEndingInterfaceFactory.php
+        - Test/phpstan/generated/FeaturePresentationInterfaceFactory.php
+        - Test/phpstan/generated/FeatureSettingInterfaceFactory.php
+        - Test/phpstan/generated/GeneratedDecisionFactory.php
+        - Test/phpstan/generated/HttpExchangeInterfaceFactory.php
+        - Test/phpstan/generated/HttpRequestInterfaceFactory.php
+        - Test/phpstan/generated/ModelInfoInterfaceFactory.php
+        - Test/phpstan/generated/ModelPageInterfaceFactory.php
+        - Test/phpstan/generated/ModelPriceInterfaceFactory.php
+        - Test/phpstan/generated/PriceQuoteInterfaceFactory.php
+        - Test/phpstan/generated/CostInterfaceFactory.php
+        - Test/phpstan/generated/SpendTicketInterfaceFactory.php
+        - Test/phpstan/generated/ProviderInterfaceFactory.php
+        - Test/phpstan/generated/ProviderPresentationInterfaceFactory.php
+        - Test/phpstan/generated/ProviderStatusInterfaceFactory.php
+        - Test/phpstan/generated/QuestionInterfaceFactory.php
+        - Test/phpstan/generated/ResolvedSettingsInterfaceFactory.php
+        - Test/phpstan/generated/ThresholdsInterfaceFactory.php
+        - Test/phpstan/generated/TryLinkInterfaceFactory.php
+        - Test/phpstan/generated/UnreadableAnswerFactory.php
+        - Test/phpstan/generated/UsageInterfaceFactory.php
+        - Test/phpstan/generated/WritingRequestInterfaceFactory.php
+        - Test/phpstan/generated/WritingResultInterfaceFactory.php
+        - Test/phpstan/generated/YesNoAnswerFactory.php
+        - Test/phpstan/generated/CallContextInterfaceFactory.php
+        - Test/phpstan/generated/CallFilterFactory.php
+        - Test/phpstan/generated/CallLineFactory.php
+        - Test/phpstan/generated/CallLogPageFactory.php
+        - Test/phpstan/generated/CallDetailFactory.php
+        - Test/phpstan/generated/MonthFiguresFactory.php
+        - Test/phpstan/generated/FeatureFiguresFactory.php
+        - Test/phpstan/generated/DayFiguresFactory.php
+        - Test/phpstan/generated/LastCallFactory.php
+        - Test/phpstan/generated/FeatureStateInterfaceFactory.php
+        - Test/phpstan/generated/FeatureStandingFactory.php
+        - Test/phpstan/generated/UsageIslandFactory.php
+        - Test/phpstan/generated/DateTimeImmutableFactory.stub
+    scanDirectories:
+        - ../../../../generated/code
+        - ../../../../dev/tests/integration/framework

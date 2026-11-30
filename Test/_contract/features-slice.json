@@ -1,0 +1,34 @@
+{
+    "features": [
+        {
+            "key": "test_suggest",
+            "label": "Suggest a text",
+            "moduleLabel": "Test Module",
+            "icon": "edit_note",
+            "description": "Writes a test text.",
+            "places": ["Test page"],
+            "trigger": "button",
+            "typicalInputTokens": 350,
+            "typicalOutputTokens": 60,
+            "sampleInput": "{\"name\": \"<b>_test</b>\"}",
+            "resultNote": "Shown in the form.",
+            "disclosure": "The name of a test item.",
+            "setting": {"enabled": true, "tier": "default", "dailyLimit": 200, "pinnedTo": null}
+        },
+        {
+            "key": "test_digest",
+            "label": "Write a digest",
+            "moduleLabel": "Test_Module",
+            "icon": "extension",
+            "description": "The day's test items.",
+            "places": [],
+            "trigger": "background",
+            "typicalInputTokens": 0,
+            "typicalOutputTokens": 0,
+            "sampleInput": "",
+            "resultNote": "",
+            "disclosure": "The day's test items.",
+            "setting": {"enabled": false, "tier": "default", "dailyLimit": 0, "pinnedTo": null}
+        }
+    ]
+}

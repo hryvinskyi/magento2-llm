@@ -1,0 +1,125 @@
+{
+    "providers": [
+        {
+            "code": "test_hosted",
+            "label": "Test Hosted",
+            "description": "A hosted test service.",
+            "icon": "cloud",
+            "keyHint": "tk-",
+            "consoleHint": "Create a key in the test console.",
+            "requiresEndpoint": false,
+            "requiresCredential": true,
+            "defaultEndpoint": "https://hosted.test.example",
+            "lists": true,
+            "stored": {
+                "endpoint": "",
+                "credentialSet": true,
+                "credentialLocked": false,
+                "endpointLocked": false,
+                "usable": true,
+                "refusal": null
+            }
+        },
+        {
+            "code": "test_compatible",
+            "label": "Test Compatible",
+            "description": "Any service that speaks the test protocol.",
+            "icon": "cloud",
+            "keyHint": "",
+            "consoleHint": "",
+            "requiresEndpoint": true,
+            "requiresCredential": true,
+            "defaultEndpoint": "",
+            "lists": true,
+            "stored": {
+                "endpoint": "https://models.test.example/v1",
+                "credentialSet": false,
+                "credentialLocked": false,
+                "endpointLocked": false,
+                "usable": false,
+                "refusal": "no_credential"
+            }
+        }
+    ],
+    "current": {
+        "provider": {
+            "code": "test_hosted",
+            "label": "Test Hosted"
+        },
+        "endpoint": "",
+        "model": "hosted-small",
+        "strongModel": "",
+        "decisionProvider": {
+            "code": "test_decider",
+            "label": "Test Decider"
+        },
+        "enabled": false
+    },
+    "catalogues": [
+        {
+            "provider": "test_hosted",
+            "models": [
+                {
+                    "id": "hosted-small",
+                    "aliases": [],
+                    "description": "Small and quick.",
+                    "contextTokens": 200000,
+                    "price": {
+                        "in": "1",
+                        "out": "5",
+                        "inNano": 1000,
+                        "outNano": 5000
+                    },
+                    "recommended": true
+                },
+                {
+                    "id": "hosted-large",
+                    "aliases": [
+                        "hosted-large-20261101"
+                    ],
+                    "description": "Stronger writing.",
+                    "contextTokens": 200000,
+                    "price": {
+                        "in": "3",
+                        "out": "15",
+                        "inNano": 3000,
+                        "outNano": 15000
+                    },
+                    "recommended": false
+                },
+                {
+                    "id": "hosted-preview",
+                    "aliases": [],
+                    "description": "",
+                    "contextTokens": 0,
+                    "price": null,
+                    "recommended": false
+                }
+            ],
+            "pricesAsOf": "2026-11-14",
+            "manualPrices": []
+        },
+        {
+            "provider": "test_compatible",
+            "models": [],
+            "pricesAsOf": "",
+            "manualPrices": [
+                {
+                    "model": "compatible-small",
+                    "in": "0.2",
+                    "out": "0.8",
+                    "inNano": 200,
+                    "outNano": 800
+                }
+            ]
+        }
+    ],
+    "links": {
+        "usage": "https://admin.test/admin/hryvinskyi_llm/usage/index/key/0a1b2c/",
+        "tryIt": {
+            "feature": "Test write",
+            "label": "Open the test page",
+            "url": "https://admin.test/admin/test/try/index/key/0a1b2c/"
+        }
+    }
+}

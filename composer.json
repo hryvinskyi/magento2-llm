@@ -1,0 +1,39 @@
+{
+    "name": "hryvinskyi/magento2-llm",
+    "description": "Language models for Magento 2 modules: typed decisions and short texts through a provider the merchant configures, with credentials, limits and a call journal; providers ship as separate modules",
+    "type": "magento2-module",
+    "version": "1.0.0",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Volodymyr Hryvinskyi",
+            "email": "volodymyr@hryvinskyi.com"
+        }
+    ],
+    "require": {
+        "php": "^8.4.1",
+        "ext-curl": "*",
+        "ext-sockets": "*",
+        "hryvinskyi/magento2-admin-setup-wizard": "^1.0",
+        "hryvinskyi/magento2-admin-ui": "^1.2",
+        "hryvinskyi/magento2-base": "^2.3 || ^3.0",
+        "magento/framework": "*",
+        "magento/module-admin-notification": "*",
+        "magento/module-backend": "*",
+        "magento/module-config": "*",
+        "magento/module-cron": "*",
+        "magento/module-store": "*",
+        "magento/module-ui": "*",
+        "psr/log": "^1.1 || ^2.0 || ^3.0",
+        "symfony/http-client": "^8.1",
+        "symfony/http-client-contracts": "^3.7"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Hryvinskyi\\Llm\\": ""
+        }
+    }
+}

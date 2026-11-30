@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <!-- The AI Models Usage page: one island of the admin page host, which the page's action opens with the island -->
+    <update handle="hryvinskyi_admin_ui_island"/>
+    <body>
+        <!-- The island carries the page heading; the admin's own title bar would repeat it -->
+        <referenceBlock name="page.title" remove="true"/>
+    </body>
+</page>

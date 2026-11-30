@@ -1,0 +1,150 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="hryvinskyi_llm_feature" resource="default" engine="innodb" comment="AI feature settings">
+        <column xsi:type="varchar" name="feature_key" nullable="false" length="64"
+                comment="Key the feature was registered under"/>
+        <column xsi:type="boolean" name="is_enabled" nullable="false" default="false"
+                comment="Switched on by the merchant"/>
+        <column xsi:type="varchar" name="provider_code" nullable="true" length="32"
+                comment="Provider; null for the ability default"/>
+        <column xsi:type="varchar" name="model" nullable="true" length="128"
+                comment="Model; null for the provider model"/>
+        <column xsi:type="int" name="daily_limit" unsigned="true" nullable="true" identity="false"
+                comment="Attempts per UTC day; null for the feature default, 0 for no limit"/>
+        <column xsi:type="varchar" name="tier" nullable="false" length="16" default="default"
+                comment="Which of the provider models when the setting names no provider: default or stronger"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false"
+                default="CURRENT_TIMESTAMP" comment="Updated at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="feature_key"/>
+        </constraint>
+    </table>
+    <table name="hryvinskyi_llm_budget" resource="default" engine="innodb" comment="AI daily limits: attempts per feature and UTC day">
+        <column xsi:type="varchar" name="feature_key" nullable="false" length="64"
+                comment="Key the feature was registered under"/>
+        <column xsi:type="date" name="day" nullable="false" comment="UTC day"/>
+        <column xsi:type="int" name="attempts" unsigned="true" nullable="false" identity="false" default="0"
+                comment="Attempts counted on the day"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="feature_key"/>
+            <column name="day"/>
+        </constraint>
+    </table>
+    <table name="hryvinskyi_llm_spend" resource="default" engine="innodb" comment="AI monthly budget: spend per UTC month">
+        <column xsi:type="varchar" name="month" nullable="false" length="7" comment="UTC month, YYYY-MM"/>
+        <column xsi:type="bigint" name="spent_nano" unsigned="true" nullable="false" identity="false" default="0"
+                comment="Cost of the month's priced calls, billionths of a US dollar"/>
+        <column xsi:type="timestamp" name="warned_at" on_update="false" nullable="true" comment="80% notice sent at, UTC"/>
+        <column xsi:type="timestamp" name="reached_at" on_update="false" nullable="true" comment="Used-up notice sent at, UTC"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP"
+                comment="Updated at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="month"/>
+        </constraint>
+    </table>
+    <table name="hryvinskyi_llm_spend_reservation" resource="default" engine="innodb" comment="AI monthly budget: reservations of calls in flight">
+        <column xsi:type="bigint" name="reservation_id" unsigned="true" nullable="false" identity="true" comment="Reservation ID"/>
+        <column xsi:type="varchar" name="month" nullable="false" length="7" comment="UTC month, YYYY-MM"/>
+        <column xsi:type="bigint" name="amount_nano" unsigned="true" nullable="false" identity="false" default="0"
+                comment="Reserved, billionths of a US dollar"/>
+        <column xsi:type="timestamp" name="expires_at" on_update="false" nullable="false" default="CURRENT_TIMESTAMP"
+                comment="Stops counting at, UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="reservation_id"/>
+        </constraint>
+        <index referenceId="HRYVINSKYI_LLM_SPEND_RESERVATION_MONTH_EXPIRES_AT" indexType="btree">
+            <column name="month"/>
+            <column name="expires_at"/>
+        </index>
+        <index referenceId="HRYVINSKYI_LLM_SPEND_RESERVATION_EXPIRES_AT" indexType="btree">
+            <column name="expires_at"/>
+        </index>
+    </table>
+    <table name="hryvinskyi_llm_call" resource="default" engine="innodb" comment="AI call journal">
+        <column xsi:type="bigint" name="call_id" unsigned="true" nullable="false" identity="true"
+                comment="Call ID"/>
+        <column xsi:type="varchar" name="feature_key" nullable="false" length="64"
+                comment="Feature the call was made for"/>
+        <column xsi:type="varchar" name="ability" nullable="false" length="16" comment="Decision or writing"/>
+        <column xsi:type="varchar" name="provider_code" nullable="false" length="32" default=""
+                comment="Provider; empty when not known"/>
+        <column xsi:type="varchar" name="model" nullable="false" length="128" default=""
+                comment="Model; empty when not known"/>
+        <column xsi:type="varchar" name="outcome" nullable="false" length="16" comment="How the call ended"/>
+        <column xsi:type="varchar" name="reason" nullable="false" length="32" default=""
+                comment="Why it was not answered, as a code"/>
+        <column xsi:type="boolean" name="is_estimated" nullable="false" default="false"
+                comment="Probabilities estimated by a writing model"/>
+        <column xsi:type="smallint" name="requests" unsigned="true" nullable="false" identity="false" default="0"
+                comment="HTTP requests sent"/>
+        <column xsi:type="int" name="input_tokens" unsigned="true" nullable="false" identity="false" default="0"
+                comment="Tokens of the request"/>
+        <column xsi:type="int" name="output_tokens" unsigned="true" nullable="false" identity="false" default="0"
+                comment="Tokens of the answer"/>
+        <column xsi:type="int" name="duration_ms" unsigned="true" nullable="false" identity="false" default="0"
+                comment="Duration in milliseconds"/>
+        <column xsi:type="mediumtext" name="request_text" nullable="true"
+                comment="What was asked; kept only when the setting says so"/>
+        <column xsi:type="mediumtext" name="answer_text" nullable="true"
+                comment="What was answered; kept only for an answered call when the setting says so"/>
+        <column xsi:type="bigint" name="cost_nano" unsigned="true" nullable="true" identity="false"
+                comment="Cost at the price of the moment, billionths of a US dollar; null when not priced"/>
+        <column xsi:type="boolean" name="cost_estimated" nullable="false" default="false"
+                comment="Cost estimated from what was sent"/>
+        <column xsi:type="varchar" name="cost_source" nullable="true" length="16"
+                comment="Where the price came from: catalogue or manual; null when not priced"/>
+        <column xsi:type="varchar" name="actor" nullable="false" length="16" default=""
+                comment="Who asked: admin, cron or cli; empty when nobody could be named"/>
+        <column xsi:type="int" name="actor_user_id" unsigned="true" nullable="true" identity="false"
+                comment="Admin user who asked; null for none"/>
+        <column xsi:type="varchar" name="subject" nullable="false" length="255" default=""
+                comment="What the call was about, as the feature labelled it"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false"
+                default="CURRENT_TIMESTAMP" comment="Written at, UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="call_id"/>
+        </constraint>
+        <index referenceId="HRYVINSKYI_LLM_CALL_CREATED_AT" indexType="btree">
+            <column name="created_at"/>
+        </index>
+        <index referenceId="HRYVINSKYI_LLM_CALL_FEATURE_KEY_CREATED_AT" indexType="btree">
+            <column name="feature_key"/>
+            <column name="created_at"/>
+        </index>
+        <index referenceId="HRYVINSKYI_LLM_CALL_OUTCOME_CREATED_AT" indexType="btree">
+            <column name="outcome"/>
+            <column name="created_at"/>
+        </index>
+    </table>
+    <table name="hryvinskyi_llm_usage_day" resource="default" engine="innodb" comment="AI daily usage: calls, tokens and cost per UTC day and feature">
+        <column xsi:type="date" name="day" nullable="false" comment="UTC day"/>
+        <column xsi:type="varchar" name="feature_key" nullable="false" length="64" comment="Key the feature was registered under"/>
+        <column xsi:type="int" name="calls" unsigned="true" nullable="false" identity="false" default="0" comment="Calls that got as far as a provider"/>
+        <column xsi:type="int" name="failed" unsigned="true" nullable="false" identity="false" default="0" comment="Calls that were not answered"/>
+        <column xsi:type="bigint" name="input_tokens" unsigned="true" nullable="false" identity="false" default="0" comment="Tokens sent"/>
+        <column xsi:type="bigint" name="output_tokens" unsigned="true" nullable="false" identity="false" default="0" comment="Tokens that came back"/>
+        <column xsi:type="bigint" name="cost_nano" unsigned="true" nullable="false" identity="false" default="0" comment="Cost of the priced calls, billionths of a US dollar"/>
+        <column xsi:type="int" name="unpriced" unsigned="true" nullable="false" identity="false" default="0" comment="Calls whose cost is not known"/>
+        <column xsi:type="int" name="estimated" unsigned="true" nullable="false" identity="false" default="0" comment="Calls whose cost was estimated"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="day"/>
+            <column name="feature_key"/>
+        </constraint>
+    </table>
+    <table name="hryvinskyi_llm_provider_health" resource="default" engine="innodb" comment="AI providers that refused their stored key: one row per refused provider">
+        <column xsi:type="varchar" name="provider_code" nullable="false" length="32" comment="Provider that refused its stored key"/>
+        <column xsi:type="timestamp" name="refused_since" on_update="false" nullable="false" default="CURRENT_TIMESTAMP" comment="First refusal, UTC"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false" default="CURRENT_TIMESTAMP" comment="Updated at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="provider_code"/>
+        </constraint>
+    </table>
+</schema>
