@@ -2,7 +2,7 @@
     "name": "hryvinskyi/magento2-llm",
     "description": "Language models for Magento 2 modules: typed decisions and short texts through a provider the merchant configures, with credentials, limits and a call journal; providers ship as separate modules",
     "type": "magento2-module",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "license": "MIT",
     "authors": [
         {
@@ -27,6 +27,12 @@
         "psr/log": "^1.1 || ^2.0 || ^3.0",
         "symfony/http-client": "^8.1",
         "symfony/http-client-contracts": "^3.7"
+    },
+    "suggest": {
+        "hryvinskyi/magento2-llm-anthropic": "Connects Anthropic and Anthropic-compatible endpoints",
+        "hryvinskyi/magento2-llm-gemini": "Connects Google Gemini models",
+        "hryvinskyi/magento2-llm-openai": "Connects OpenAI and OpenAI-compatible endpoints",
+        "hryvinskyi/magento2-llm-systemone": "Connects typed-question services that speak the systemone protocol"
     },
     "autoload": {
         "files": [

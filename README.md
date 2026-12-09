@@ -8,7 +8,7 @@ Language models for Magento 2 modules: typed decisions and short texts through a
 - **Two abilities for other modules.** *Typed decisions*: questions about a text answered as yes/no or a choice, with a confidence (`Api\DecisionMakerInterface::decide()`). *Writing*: a short text, or JSON bound to a schema (`Api\TextWriterInterface::write()`). A module registers each use as a **feature** with what it sends.
 - **Spending under control.** Each feature is off until switched on and has its own daily limit of requests; a monthly money budget covers every priced call, with a notice at 80 % and when it is used up (pause the features, or only warn).
 - **A journal of every call** with the tokens, the cost, who asked and, by default for 90 days, what was sent and answered; a Usage page shows the month.
-- **This module names no vendor.** It knows protocols and providers only as the data provider modules declare.
+- **This module's code names no vendor.** It knows protocols and providers only as the data provider modules declare.
 
 ## Requirements
 
