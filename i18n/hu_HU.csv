@@ -12,6 +12,8 @@
 "An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1.","Az ilyen vagy kisebb valószínűségű válasz nemnek számít; ami a kettő közé esik, bizonytalan. 0 és 1 közötti szám."
 "Writing","Szövegírás"
 "Who writes unless a feature says otherwise.","Ki ír szöveget, ha egy funkció másként nem rendelkezik."
+"Conversations","Beszélgetések"
+"Default provider for conversation features.","A beszélgetési funkciók alapértelmezett szolgáltatója."
 "No provider","Nincs szolgáltató"
 "%1 (estimates)","%1 (becslő)"
 "The thresholds must be numbers from 0 to 1, with ""Yes at or above"" higher than ""No at or below"".","A küszöbértékeknek 0 és 1 közötti számoknak kell lenniük, és az „Igen, ha legalább” értéknek nagyobbnak kell lennie a „Nem, ha legfeljebb” értéknél."

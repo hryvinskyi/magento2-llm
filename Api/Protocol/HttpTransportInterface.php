@@ -21,8 +21,8 @@ namespace Hryvinskyi\Llm\Api\Protocol;
  * - TLS verification is never switched off;
  * - a connect timeout and a total timeout that covers both attempts and the wait between them;
  * - a cap on the size of the answer and of its headers;
- * - exactly one retry, for a failure to connect and for a delivered 429, 502, 503 or 504; never after a timeout,
- *   because the service may have answered and billed the request;
+ * - at most one retry, for a failure to connect or for a delivered 429, 502, 503 or 504 when response retries are
+ *   enabled; never after a timeout once the request was sent;
  * - the credential and every header value are in no text it produces.
  *
  * It throws for nothing a network can do: every outcome is an exchange.

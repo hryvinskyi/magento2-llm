@@ -27,8 +27,7 @@ $logFile = is_string($logFile) ? $logFile : '';
 $uri = $_SERVER['REQUEST_URI'] ?? '/';
 $path = is_string($uri) ? (string) parse_url($uri, PHP_URL_PATH) : '/';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-$received = getallheaders();
-$headers = is_array($received) ? array_change_key_case($received) : [];
+$headers = array_change_key_case(getallheaders());
 
 $earlier = 0;
 $lines = $logFile !== '' && is_file($logFile) ? file($logFile, FILE_IGNORE_NEW_LINES) : [];

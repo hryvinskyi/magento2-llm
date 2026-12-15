@@ -26,11 +26,11 @@ class LimitSourcesTest extends TestCase
         self::assertSame('20 seconds', (string) $options[1]['label']);
     }
 
-    public function testTheLongestAnswersAreTwoFourAndEightHundredTokens(): void
+    public function testTheLongestAnswerOffersShortRepliesAndLargerToolCalls(): void
     {
         $options = (new OutputCeilings())->toOptionArray();
 
-        self::assertSame(['200', '400', '800'], array_column($options, 'value'));
+        self::assertSame(['200', '400', '800', '2048', '4096', '8192'], array_column($options, 'value'));
         self::assertSame('400 tokens', (string) $options[1]['label']);
     }
 }

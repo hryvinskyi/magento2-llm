@@ -12,6 +12,8 @@
 "An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1.","Μια απάντηση με αυτή την πιθανότητα ή μικρότερη μετράει ως όχι· ό,τι βρίσκεται ανάμεσα στα δύο είναι αβέβαιο. Αριθμός από 0 έως 1."
 "Writing","Γραφή"
 "Who writes unless a feature says otherwise.","Ποιος γράφει, εκτός αν μια λειτουργία ορίζει κάτι άλλο."
+"Conversations","Συνομιλίες"
+"Default provider for conversation features.","Προεπιλεγμένος πάροχος για λειτουργίες συνομιλίας."
 "No provider","Κανένας πάροχος"
 "%1 (estimates)","%1 (εκτιμά)"
 "The thresholds must be numbers from 0 to 1, with ""Yes at or above"" higher than ""No at or below"".","Τα κατώφλια πρέπει να είναι αριθμοί από 0 έως 1, με το «Ναι, σε ή πάνω από» μεγαλύτερο από το «Όχι, σε ή κάτω από»."

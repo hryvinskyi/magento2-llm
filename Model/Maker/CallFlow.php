@@ -147,8 +147,8 @@ class CallFlow
                 return $call->unanswered($stopOutcome, $thresholds, '', '', null, $reason);
             }
             $connection = $settings->getConnection();
-            $sender = $connection === null ? null : $call->sender($connection, $request, $thresholds);
-            if ($connection === null || $sender === null) {
+            $prepare = $connection === null ? null : $call->sender($connection, $request, $thresholds);
+            if ($connection === null || $prepare === null) {
                 return $call->unanswered(Outcome::NotConfigured, $thresholds);
             }
             $dailyLimit = $settings->getDailyLimit();
@@ -156,7 +156,17 @@ class CallFlow
             return $this->unprepared($featureKey, $call, null, CoreReasonInterface::SETTINGS, $exception);
         }
         try {
-            $ticket = $this->spending->open($connection, $call->sentTexts($request), $call->outputCap($request));
+            $cap = $call->outputCap($request);
+        } catch (\Throwable $exception) {
+            return $this->unprepared($featureKey, $call, $thresholds, CoreReasonInterface::BUDGET, $exception);
+        }
+        try {
+            $sender = $prepare($cap);
+        } catch (\Throwable $exception) {
+            return $this->unprepared($featureKey, $call, $thresholds, CoreReasonInterface::SETTINGS, $exception);
+        }
+        try {
+            $ticket = $this->spending->open($connection, $call->sentTexts($request), $cap);
         } catch (\Throwable $exception) {
             return $this->unprepared($featureKey, $call, $thresholds, CoreReasonInterface::BUDGET, $exception);
         }

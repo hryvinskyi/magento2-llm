@@ -12,6 +12,8 @@
 "An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1.","Отговор с тази или по-ниска вероятност се брои за „не“; всичко между двете е несигурно. Число от 0 до 1."
 "Writing","Писане"
 "Who writes unless a feature says otherwise.","Кой пише, освен ако функцията не посочва друго."
+"Conversations","Разговори"
+"Default provider for conversation features.","Доставчик по подразбиране за функциите за разговори."
 "No provider","Няма доставчик"
 "%1 (estimates)","%1 (оценка)"
 "The thresholds must be numbers from 0 to 1, with ""Yes at or above"" higher than ""No at or below"".","Праговете трябва да са числа от 0 до 1, като „Да при вероятност поне“ е по-голямо от „Не при вероятност най-много“."

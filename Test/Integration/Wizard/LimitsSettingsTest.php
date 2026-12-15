@@ -102,6 +102,14 @@ class LimitsSettingsTest extends AbstractBackendController
         );
     }
 
+    public function testTheWizardCanSaveALongerAnswerForToolCalls(): void
+    {
+        $answer = $this->post(self::SAVE, ['changes' => [$this->set('max_output_tokens', '4096')]]);
+
+        self::assertSame('saved', $this->at($answer, 'results', 0, 'status'));
+        self::assertSame(['max_output_tokens' => '4096'], $this->stored(['max_output_tokens']));
+    }
+
     public function testAnEmptyBudgetIsStoredAsNoBudget(): void
     {
         $this->post(self::SAVE, ['changes' => [$this->set('monthly_budget', '5')]]);

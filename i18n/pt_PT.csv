@@ -12,6 +12,8 @@
 "An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1.","Uma resposta com esta probabilidade ou inferior conta como não; tudo o que fica entre os dois é incerto. Um número de 0 a 1."
 "Writing","Escrita"
 "Who writes unless a feature says otherwise.","Quem escreve, salvo indicação em contrário de uma funcionalidade."
+"Conversations","Conversas"
+"Default provider for conversation features.","Fornecedor predefinido para as funcionalidades de conversação."
 "No provider","Nenhum fornecedor"
 "%1 (estimates)","%1 (estima)"
 "The thresholds must be numbers from 0 to 1, with ""Yes at or above"" higher than ""No at or below"".","Os limiares têm de ser números de 0 a 1, com «Sim a partir de» superior a «Não até»."

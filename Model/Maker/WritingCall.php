@@ -84,9 +84,11 @@ class WritingCall implements AbilityCallInterface
         if ($protocol === null) {
             return null;
         }
-        $sent = $this->capped($request);
+        return function (int $cap) use ($protocol, $connection, $request): \Closure {
+            $sent = $this->capped($request, $cap);
 
-        return static fn (): WritingResultInterface => $protocol->write($connection, $sent);
+            return static fn (): WritingResultInterface => $protocol->write($connection, $sent);
+        };
     }
 
     /**
@@ -231,13 +233,13 @@ class WritingCall implements AbilityCallInterface
      * The request the adapter is handed: the consumer's, or a copy capped at the store's longest answer
      *
      * @param WritingRequestInterface $request
+     * @param int $cap
      * @return WritingRequestInterface
      * @throws InvalidRequestException
      */
-    private function capped(WritingRequestInterface $request): WritingRequestInterface
+    private function capped(WritingRequestInterface $request, int $cap): WritingRequestInterface
     {
-        $ceiling = $this->callLimits->outputCeiling();
-        if ($request->getMaxOutputTokens() <= $ceiling) {
+        if ($request->getMaxOutputTokens() === $cap) {
             return $request;
         }
 
@@ -245,7 +247,7 @@ class WritingCall implements AbilityCallInterface
             $request->getInstructions(),
             $request->getInput(),
             $request->getSchema(),
-            $ceiling
+            $cap
         );
     }
 }

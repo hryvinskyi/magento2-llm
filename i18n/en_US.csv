@@ -12,6 +12,8 @@
 "An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1.","An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1."
 "Writing","Writing"
 "Who writes unless a feature says otherwise.","Who writes unless a feature says otherwise."
+"Conversations","Conversations"
+"Default provider for conversation features.","Default provider for conversation features."
 "No provider","No provider"
 "%1 (estimates)","%1 (estimates)"
 "The thresholds must be numbers from 0 to 1, with ""Yes at or above"" higher than ""No at or below"".","The thresholds must be numbers from 0 to 1, with ""Yes at or above"" higher than ""No at or below""."

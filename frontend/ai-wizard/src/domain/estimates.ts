@@ -13,8 +13,8 @@
  * - A monthly budget applies only when the default model has a price (from the catalogue or entered); without one
  *   the daily limits are what stops the spending. A feature on the stronger model whose price is not known is not
  *   counted in the budget — the steps say so.
- * - "What the budget buys" is the budget divided by the cost of one request of the first feature run from a button
- *   (the first one switched on, else the first one), said as "about".
+ * - "What the budget buys" considers button features that declare typical token counts, preferring the first one
+ *   switched on. It divides the budget by the cost of one request.
  */
 import { parseBudget } from './budget.ts';
 import type { ModelChoice } from './draft.ts';
@@ -41,44 +41,34 @@ export function tierModel(tier: Tier, models: ModelChoice): string {
 export interface RequestEstimate {
     readonly model: string;
     readonly price: EffectivePrice;
-    /** Null when the price is not known, or the feature asks a provider it is pinned to. */
+    /** Null when the model price is not known. */
     readonly cost: bigint | null;
 }
 
-export function requestEstimate(
-    feature: FeatureView,
-    model: string,
-    price: EffectivePrice,
-): RequestEstimate {
-    return {
-        model,
-        price,
-        cost: price.source === 'none'
-            ? null
-            : requestCost(feature.typicalInputTokens, feature.typicalOutputTokens, price.price),
-    };
+/** A zero in either typical token count signals that the count is unknown. */
+export function hasTypicalTokens(feature: FeatureView): boolean {
+    return feature.typicalInputTokens > 0 && feature.typicalOutputTokens > 0;
 }
 
-/** What one request of a feature costs as chosen; null for a feature pinned to a provider. */
+/** What a request costs when the wizard knows the feature's typical tokens and its model choice. */
 export function featureEstimate(
     entry: FeatureEntry,
     choice: FeatureChoice,
     models: ModelChoice,
     priceOf: PriceOf,
 ): RequestEstimate | null {
-    if (entry.stored.pinnedTo !== null) {
+    if (entry.stored.pinnedTo !== null || !hasTypicalTokens(entry.feature)) {
         return null;
     }
     const model = tierModel(choice.tier, models);
+    const price = priceOf(model);
+    const { typicalInputTokens, typicalOutputTokens } = entry.feature;
 
-    return requestEstimate(entry.feature, model, priceOf(model));
-}
-
-/** The feature "what the budget buys" counts: the first run from a button that is on, else the first such one. */
-export function budgetFeature(draft: FeaturesDraft): FeatureEntry | null {
-    const buttons = draft.slice.features.filter((entry) => entry.feature.trigger === 'button');
-
-    return buttons.find((entry) => choiceOf(draft, entry).enabled) ?? buttons[0] ?? null;
+    return {
+        model,
+        price,
+        cost: price.source === 'none' ? null : requestCost(typicalInputTokens, typicalOutputTokens, price.price),
+    };
 }
 
 /** Whether the monthly budget applies, and what the steps say about the stronger model. */
@@ -109,7 +99,8 @@ export type BudgetBuys =
     | { readonly kind: 'noBudget' }
     | { readonly kind: 'notAmount' }
     | { readonly kind: 'noPrice' }
-    | { readonly kind: 'noFeature' };
+    | { readonly kind: 'noFeature' }
+    | { readonly kind: 'noEstimate' };
 
 export function whatBudgetBuys(
     budgetText: string,
@@ -127,9 +118,11 @@ export function whatBudgetBuys(
     if (budget.value === null) {
         return { kind: 'noBudget' };
     }
-    const entry = budgetFeature(draft);
-    if (entry === null) {
-        return { kind: 'noFeature' };
+    const buttons = draft.slice.features.filter((entry) => entry.feature.trigger === 'button');
+    const examples = buttons.filter((entry) => hasTypicalTokens(entry.feature));
+    const entry = examples.find((entry) => choiceOf(draft, entry).enabled) ?? examples[0];
+    if (entry === undefined) {
+        return { kind: buttons.length === 0 ? 'noFeature' : 'noEstimate' };
     }
     const estimate = featureEstimate(entry, choiceOf(draft, entry), models, priceOf);
     const cost = estimate?.cost ?? null;

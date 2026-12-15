@@ -85,4 +85,33 @@ describe('the budget with the models chosen', () => {
 
         assert.equal(featureEstimate(pinned, choiceOf(draft, pinned), { model: 'hosted-small', strongModel: '' }, priceOf()), null);
     });
+
+    for (const tokenCount of ['typicalInputTokens', 'typicalOutputTokens'] as const) {
+        it(`cannot estimate a request with an unknown ${tokenCount}`, () => {
+            const entry = featureEntry('suggest', { enabled: true }, { [tokenCount]: 0 });
+            const draft = startFeatures(featuresSlice(entry));
+            const models = { model: 'hosted-small', strongModel: '' };
+
+            assert.equal(featureEstimate(entry, choiceOf(draft, entry), models, priceOf()), null);
+        });
+    }
+
+    it('uses the next button feature when the first has unknown token counts', () => {
+        const chat = featureEntry('chat', { enabled: true }, { typicalInputTokens: 0, typicalOutputTokens: 0 });
+        const writing = featureEntry('suggest', { enabled: true });
+        const draft = startFeatures(featuresSlice(chat, writing));
+        const models = { model: 'hosted-small', strongModel: '' };
+
+        assert.deepEqual(whatBudgetBuys('5', draft, models, priceOf()), {
+            kind: 'count', count: 7700n, cost: 650_000n, feature: writing.feature,
+        });
+    });
+
+    it('offers no budget example when the button feature has no token estimate', () => {
+        const chat = featureEntry('chat', { enabled: true }, { typicalInputTokens: 0, typicalOutputTokens: 0 });
+        const draft = startFeatures(featuresSlice(chat));
+        const models = { model: 'hosted-small', strongModel: '' };
+
+        assert.deepEqual(whatBudgetBuys('5', draft, models, priceOf()), { kind: 'noEstimate' });
+    });
 });

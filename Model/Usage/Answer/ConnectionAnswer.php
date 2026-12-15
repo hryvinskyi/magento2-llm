@@ -20,12 +20,12 @@ use Hryvinskyi\Llm\Model\Usage\ProviderActivityInterface;
 use Magento\Framework\Exception\LocalizedException;
 
 /**
- * The connection as the Usage page's top card shows it now: the writing provider's name and icon, whether the module
- * is switched on, whether a call to the provider could be built and why not, since when the provider has refused its
- * stored key, and its newest request
+ * The connection as the Usage page's top card shows it now: the selected provider's name and icon, whether the module
+ * is switched on, whether a call to the provider could be built, since when the provider has refused its stored key,
+ * and its newest request
  *
- * Nothing of the connection itself goes out: no key, no endpoint. A page with no writing provider chosen is not set
- * up, and carries no provider.
+ * The card uses the writing default when set and otherwise uses the conversation default. It leaves out keys and
+ * endpoints. When neither default is set, the card carries no provider.
  *
  * @phpstan-type Connection array{
  *     provider: array{code: string, label: string, icon: string}|null,
@@ -68,7 +68,8 @@ class ConnectionAnswer
     public function now(): array
     {
         $enabled = $this->moduleSettings->isEnabled();
-        $code = $this->moduleSettings->defaultProvider(Ability::Writing);
+        $writer = $this->moduleSettings->defaultProvider(Ability::Writing);
+        $code = $writer === '' ? $this->moduleSettings->defaultProvider(Ability::Conversation) : $writer;
         if ($code === '') {
             return [
                 'provider' => null,

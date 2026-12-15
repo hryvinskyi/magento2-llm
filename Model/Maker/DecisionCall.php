@@ -83,7 +83,8 @@ class DecisionCall implements AbilityCallInterface
 
         return $protocol === null
             ? null
-            : static fn (): DecisionResultInterface => $protocol->decide($connection, $request, $thresholds);
+            : static fn (): \Closure => static fn (): DecisionResultInterface =>
+                $protocol->decide($connection, $request, $thresholds);
     }
 
     /**

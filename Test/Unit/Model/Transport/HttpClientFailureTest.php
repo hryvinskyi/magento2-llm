@@ -103,6 +103,19 @@ class HttpClientFailureTest extends TestCase
         self::assertSame([], $this->sleeper->waits);
     }
 
+    public function testAPostThatMayHaveBeenProcessedIsNotResentAfterAGatewayResponse(): void
+    {
+        $exchange = $this->send(
+            fn (): ResponseInterface => new MockResponse('{}', ['http_code' => 504]),
+            retryDeliveredResponses: false
+        );
+
+        self::assertSame(504, $exchange->getStatus());
+        self::assertSame(1, $exchange->getAttempts());
+        self::assertCount(1, $this->calls);
+        self::assertSame([], $this->sleeper->waits);
+    }
+
     public function testAnIdleTimeoutBeforeTheRequestWentOutIsAConnectFailure(): void
     {
         $exchange = $this->send(fn (): ResponseInterface => new MockResponse($this->body('')));
@@ -170,10 +183,14 @@ class HttpClientFailureTest extends TestCase
      *
      * @param callable(): ResponseInterface $answer
      * @param int $totalSeconds
+     * @param bool $retryDeliveredResponses
      * @return HttpExchangeInterface
      */
-    private function send(callable $answer, int $totalSeconds = 0): HttpExchangeInterface
-    {
+    private function send(
+        callable $answer,
+        int $totalSeconds = 0,
+        bool $retryDeliveredResponses = true
+    ): HttpExchangeInterface {
         $client = new MockHttpClient(
             function (string $method, string $url, array $options) use ($answer): ResponseInterface {
                 $this->calls[] = ['method' => $method, 'url' => $url, 'options' => $options];
@@ -192,7 +209,9 @@ class HttpClientFailureTest extends TestCase
             $clock,
             new Redactor(),
             new HttpExchangeFactory(),
-            $this->logger
+            $this->logger,
+            30,
+            $retryDeliveredResponses
         );
         $provider = (new ProviderFactory())->create(
             'test_provider',

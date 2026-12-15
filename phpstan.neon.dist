@@ -14,6 +14,8 @@ parameters:
         - Test/phpstan/generated/ChoiceAnswerFactory.php
         - Test/phpstan/generated/ConnectionInterfaceFactory.php
         - Test/phpstan/generated/ConnectionTestResultInterfaceFactory.php
+        - Test/phpstan/generated/ConversationRequestInterfaceFactory.php
+        - Test/phpstan/generated/ConversationResultInterfaceFactory.php
         - Test/phpstan/generated/DecisionRequestInterfaceFactory.php
         - Test/phpstan/generated/DecisionResultInterfaceFactory.php
         - Test/phpstan/generated/ExchangeEndingInterfaceFactory.php

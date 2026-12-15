@@ -146,6 +146,67 @@ class CallJournalTest extends TestCase
         self::assertSame('', $this->onlyLine()->getReason());
     }
 
+    public function testTheConversationJournalRedactsEscapedSecretsInValuesAndMemberNames(): void
+    {
+        $this->settings->keepTexts = true;
+        $secret = 'sk-test-"quoted\\credential';
+        $journal = $this->journal($secret);
+        $json = json_encode(
+            ['input' => (object) [$secret => ['Value: ' . $secret], 'empty' => (object) []]],
+            JSON_THROW_ON_ERROR
+        );
+
+        $journal->onCall($this->call(
+            Outcome::Answered,
+            requestText: $json,
+            answerText: $json,
+            ability: Ability::Conversation
+        ));
+
+        self::assertSame(
+            '{"input":{"[redacted]":["Value: [redacted]"],"empty":{}}}',
+            $this->onlyLine()->getRequestText()
+        );
+    }
+
+    public function testATruncatedConversationRequestKeepsUsageAndTheRedactedAnswer(): void
+    {
+        $this->settings->keepTexts = true;
+        $request = json_encode(
+            ['content' => self::CREDENTIAL . str_repeat('a', CallRecordInterface::MAX_TEXT_BYTES)],
+            JSON_THROW_ON_ERROR
+        );
+        $answer = json_encode(['content' => self::CREDENTIAL], JSON_THROW_ON_ERROR);
+
+        $this->journal()->onCall($this->call(
+            Outcome::Answered,
+            requestText: $request,
+            answerText: $answer,
+            ability: Ability::Conversation
+        ));
+
+        $line = $this->onlyLine();
+        self::assertSame(120, $line->getUsage()->getInputTokens());
+        self::assertNull($line->getRequestText());
+        self::assertSame('{"content":"[redacted]"}', $line->getAnswerText());
+    }
+
+    public function testAMalformedConversationAnswerIsOmittedEvenWithoutACredential(): void
+    {
+        $this->settings->keepTexts = true;
+
+        $this->journal('')->onCall($this->call(
+            Outcome::Answered,
+            requestText: '{"content":"Asked."}',
+            answerText: '{"content":',
+            ability: Ability::Conversation
+        ));
+
+        $line = $this->onlyLine();
+        self::assertSame('{"content":"Asked."}', $line->getRequestText());
+        self::assertNull($line->getAnswerText());
+    }
+
     public function testTheCostIsWrittenAsTheRecordCarriesIt(): void
     {
         $this->journal()->onCall((new CallRecordFactory())->create(
@@ -274,11 +335,12 @@ class CallJournalTest extends TestCase
         Outcome $outcome,
         string $reason = '',
         string $requestText = 'What was asked.',
-        string $answerText = 'What was answered.'
+        string $answerText = 'What was answered.',
+        Ability $ability = Ability::Writing
     ): CallRecordInterface {
         return (new CallRecordFactory())->create(
             'test_feature',
-            Ability::Writing,
+            $ability,
             $outcome,
             (new UsageFactory())->create(120, 40, 3),
             1500,

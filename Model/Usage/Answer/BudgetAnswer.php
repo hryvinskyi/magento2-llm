@@ -21,12 +21,12 @@ use Hryvinskyi\Llm\Model\Usage\MonthFigures;
 /**
  * The money budget as the Usage page's top card shows it for a month: what was spent against the budget, the policy,
  * the share used, when it starts again, where the month is heading at the pace so far, the calls that had no price,
- * and where the price of the writing provider's default model comes from
+ * and where the price of the selected provider's default model comes from
  *
- * A call without a price adds nothing to the spend, and the budget neither counts nor stops it. So when the writing
- * provider's default model has no price — none in the provider's catalogue and none the admin entered — the budget is
- * inactive because of it, whether or not a budget is set: `priceSource` is `none` and `inactiveUnpriced` is true. A
- * page with no writing provider or model has no price source to name, and no budget inactive because of one.
+ * The card uses the writing default when set and otherwise uses the conversation default. A call without a price
+ * adds nothing to the spend, and the budget neither counts nor stops it. When the selected provider's default model
+ * has no price, `priceSource` is `none` and `inactiveUnpriced` is true. When no model is selected, `priceSource` is
+ * `none` and `inactiveUnpriced` is false.
  *
  * Amounts are billionths of a US dollar, as whole numbers; the reset moment is UTC.
  *
@@ -74,11 +74,12 @@ class BudgetAnswer
      *
      * @param MonthFigures $month
      * @return Budget
-     * @throws InvalidDeclarationException When the writing provider's catalogue is declared wrong
+     * @throws InvalidDeclarationException When the selected provider's catalogue is declared wrong
      */
     public function of(MonthFigures $month): array
     {
-        $provider = $this->moduleSettings->defaultProvider(Ability::Writing);
+        $writer = $this->moduleSettings->defaultProvider(Ability::Writing);
+        $provider = $writer === '' ? $this->moduleSettings->defaultProvider(Ability::Conversation) : $writer;
         $model = $provider === '' ? '' : $this->models->defaultModel($provider);
         $quote = $model === '' ? null : $this->prices->priceOf($provider, $model);
         $source = $quote?->getSource();

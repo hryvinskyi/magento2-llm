@@ -48,7 +48,13 @@ class ConfigModuleSettings implements ModuleSettingsInterface
      */
     public function defaultProvider(Ability $ability): string
     {
-        return trim($this->read('hryvinskyi_llm/' . $ability->value . '/provider'));
+        $path = match ($ability) {
+            Ability::Decision => 'hryvinskyi_llm/decision/provider',
+            Ability::Writing => 'hryvinskyi_llm/writing/provider',
+            Ability::Conversation => 'hryvinskyi_llm/conversation/provider',
+        };
+
+        return trim($this->read($path));
     }
 
     /**

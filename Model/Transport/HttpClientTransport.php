@@ -32,9 +32,9 @@ use Psr\Log\LoggerInterface;
  * - The connect timeout is the attempt's; the default total timeout is a constructor argument, and a request may
  *   ask for another. The total timeout covers both attempts and the wait between them, measured on the module's
  *   monotonic clock.
- * - One retry, after a failure to connect or a delivered 429, 502, 503 or 504: after the answer's Retry-After when
- *   it is a whole number of seconds, else one second, and only when at least a second of the total timeout is
- *   left after the wait. Never after a timeout once the request was sent.
+ * - One retry after a failure to connect, or after a delivered 429, 502, 503 or 504 when response retries are
+ *   enabled. The retry follows Retry-After for whole seconds, or waits one second, and needs at least a second
+ *   of the total timeout left after that wait. A timeout once the request was sent is terminal.
  * - Every detail text passes the redactor with the credential and every header value named; a failed call writes
  *   one log line with the provider, the endpoint's origin, the failure and the attempts — no path, no header, no
  *   body.
@@ -65,6 +65,7 @@ class HttpClientTransport implements HttpTransportInterface
      * @param LoggerInterface $logger
      * @param int $totalSeconds the total timeout of a request that names none and whose connection carries none;
      *     a resolved connection carries the store's timeout setting, which is what normally decides
+     * @param bool $retryDeliveredResponses allow retry when the provider may already have processed the request
      */
     public function __construct(
         private readonly EndpointRules $endpointRules,
@@ -77,7 +78,8 @@ class HttpClientTransport implements HttpTransportInterface
         private readonly Redactor $redactor,
         private readonly HttpExchangeFactoryInterface $exchangeFactory,
         private readonly LoggerInterface $logger,
-        private readonly int $totalSeconds = 30
+        private readonly int $totalSeconds = 30,
+        private readonly bool $retryDeliveredResponses = true
     ) {
     }
 
@@ -197,7 +199,8 @@ class HttpClientTransport implements HttpTransportInterface
     private function retryWaitMs(array $attempt): ?int
     {
         $retried = $attempt['failure'] === TransportFailure::Connect
-            || ($attempt['failure'] === null && isset(self::RETRIED_STATUSES[$attempt['status']]));
+            || ($this->retryDeliveredResponses && $attempt['failure'] === null
+                && isset(self::RETRIED_STATUSES[$attempt['status']]));
         if (!$retried) {
             return null;
         }

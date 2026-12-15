@@ -11,6 +11,7 @@ namespace Hryvinskyi\Llm\Model\Journal;
 
 use Hryvinskyi\Llm\Api\CallListenerInterface;
 use Hryvinskyi\Llm\Api\CallRecordFactoryInterface;
+use Hryvinskyi\Llm\Api\Data\Ability;
 use Hryvinskyi\Llm\Api\Data\CallRecordInterface;
 use Hryvinskyi\Llm\Model\Clock\ClockInterface;
 use Hryvinskyi\Llm\Model\Clock\UtcCalendar;
@@ -29,6 +30,7 @@ use Psr\Log\LoggerInterface;
  *   was malformed or was refused is never stored.
  * - Both texts, the subject and the reason pass the redactor with every stored credential named before they are
  *   written; a reason the redactor would change is written empty, since a code cannot hold the mark.
+ * - Conversation text that cannot be safely redacted is omitted while the rest of the line is written.
  * - Who asked (the actor the core read, and an admin user's id) is written as the record carries it.
  * - The cost is written as the record carries it: the amount at the price the call had, whether it was estimated
  *   and where the price came from, or nothing when the call was not priced.
@@ -87,7 +89,12 @@ class CallJournal implements CallListenerInterface
     {
         $secrets = $this->credentials->all();
         $keepTexts = $this->settings->keepsTexts();
+        $structured = $call->getAbility() === Ability::Conversation;
         $reason = $call->getReason();
+        $request = $keepTexts ? $this->redacted($call->getRequestText(), $secrets, $structured) : null;
+        $answer = $keepTexts && $call->getOutcome()->isAnswered()
+            ? $this->redacted($call->getAnswerText(), $secrets, $structured)
+            : null;
 
         return $this->recordFactory->create(
             $call->getFeatureKey(),
@@ -99,8 +106,8 @@ class CallJournal implements CallListenerInterface
             $call->getModel(),
             $this->redactor->redact($reason, $secrets) === $reason ? $reason : '',
             $call->isEstimated(),
-            $keepTexts ? $this->redacted($call->getRequestText(), $secrets) : null,
-            $keepTexts && $call->getOutcome()->isAnswered() ? $this->redacted($call->getAnswerText(), $secrets) : null,
+            $request,
+            $answer,
             $call->getCostNano(),
             $call->isCostEstimated(),
             $call->getCostSource(),
@@ -111,14 +118,26 @@ class CallJournal implements CallListenerInterface
     }
 
     /**
-     * A text without the secrets; null stays null
+     * A text without the secrets, or null if absent or unsafe to keep
      *
      * @param string|null $text
      * @param list<string> $secrets
+     * @param bool $structured
      * @return string|null
      */
-    private function redacted(?string $text, #[\SensitiveParameter] array $secrets): ?string
+    private function redacted(?string $text, #[\SensitiveParameter] array $secrets, bool $structured): ?string
     {
-        return $text === null ? null : $this->redactor->redact($text, $secrets);
+        if ($text === null) {
+            return null;
+        }
+        if (!$structured) {
+            return $this->redactor->redact($text, $secrets);
+        }
+
+        try {
+            return $this->redactor->redactJson($text, $secrets);
+        } catch (\JsonException) {
+            return null;
+        }
     }
 }

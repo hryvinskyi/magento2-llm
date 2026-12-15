@@ -12,6 +12,8 @@
 "An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1.","Un răspuns cu această probabilitate sau mai mică contează ca nu; orice între cele două este nesigur. Un număr de la 0 la 1."
 "Writing","Scriere"
 "Who writes unless a feature says otherwise.","Cine scrie, cu excepția cazului în care o funcție spune altfel."
+"Conversations","Conversații"
+"Default provider for conversation features.","Furnizorul implicit pentru funcțiile de conversație."
 "No provider","Niciun furnizor"
 "%1 (estimates)","%1 (estimează)"
 "The thresholds must be numbers from 0 to 1, with ""Yes at or above"" higher than ""No at or below"".","Pragurile trebuie să fie numere de la 0 la 1, cu „Da la sau peste” mai mare decât „Nu la sau sub”."

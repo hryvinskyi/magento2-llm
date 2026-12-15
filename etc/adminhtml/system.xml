@@ -49,6 +49,14 @@
                     <source_model>Hryvinskyi\Llm\Model\Config\Source\WritingProviders</source_model>
                 </field>
             </group>
+            <group id="conversation" translate="label" sortOrder="32" showInDefault="1">
+                <label>Conversations</label>
+                <field id="provider" translate="label comment" type="select" sortOrder="10" showInDefault="1">
+                    <label>Provider</label>
+                    <comment>Default provider for conversation features.</comment>
+                    <source_model>Hryvinskyi\Llm\Model\Config\Source\ConversationProviders</source_model>
+                </field>
+            </group>
             <group id="limits" translate="label" sortOrder="35" showInDefault="1">
                 <label>Limits</label>
                 <field id="timeout" translate="label comment" type="select" sortOrder="10" showInDefault="1">

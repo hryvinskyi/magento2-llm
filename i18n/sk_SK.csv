@@ -12,6 +12,8 @@
 "An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1.","Odpoveď s touto pravdepodobnosťou alebo nižšou sa počíta ako nie; čokoľvek medzi nimi je neisté. Číslo od 0 do 1."
 "Writing","Písanie"
 "Who writes unless a feature says otherwise.","Kto píše, pokiaľ funkcia neuvádza inak."
+"Conversations","Konverzácie"
+"Default provider for conversation features.","Predvolený poskytovateľ pre konverzačné funkcie."
 "No provider","Žiadny poskytovateľ"
 "%1 (estimates)","%1 (odhady)"
 "The thresholds must be numbers from 0 to 1, with ""Yes at or above"" higher than ""No at or below"".","Prahové hodnoty musia byť čísla od 0 do 1, pričom „Áno od hodnoty“ je vyššie než „Nie do hodnoty“."

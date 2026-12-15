@@ -175,6 +175,34 @@ class UsageEndpointsTest extends AbstractBackendController
 
     #[
         Config('hryvinskyi_llm/general/enabled', 1),
+        Config('hryvinskyi_llm/decision/provider', ''),
+        Config('hryvinskyi_llm/writing/provider', ''),
+        Config('hryvinskyi_llm/conversation/provider', 'test_provider'),
+        Config('hryvinskyi_llm/provider_test_provider/credential', self::CREDENTIAL),
+        Config('hryvinskyi_llm/provider_test_provider/credential_origin', self::ORIGIN),
+        Config(
+            'hryvinskyi_llm/provider_test_provider/manual_prices',
+            '[{"model":"test-model","price_in":"1","price_out":"5"}]'
+        ),
+    ]
+    public function testTheSummaryShowsFeaturesAndPricingWithOnlyAConversationDefault(): void
+    {
+        $this->plant(conversationOnly: true);
+        $this->switchOn();
+
+        $summary = $this->get(self::SUMMARY, []);
+
+        self::assertSame('test_provider', $this->at($summary, 'connection', 'provider', 'code'));
+        self::assertTrue($this->at($summary, 'connection', 'usable'));
+        self::assertSame('test-model', $this->at($summary, 'budget', 'model'));
+        self::assertSame('manual', $this->at($summary, 'budget', 'priceSource'));
+        self::assertFalse($this->at($summary, 'budget', 'inactiveUnpriced'));
+        self::assertSame(['test_feature'], array_column((array) $this->at($summary, 'features'), 'key'));
+        self::assertSame('test-model', $this->at($summary, 'features', 0, 'model'));
+    }
+
+    #[
+        Config('hryvinskyi_llm/general/enabled', 1),
         Config('hryvinskyi_llm/decision/provider', 'test_provider'),
         Config('hryvinskyi_llm/writing/provider', 'test_provider'),
         Config('hryvinskyi_llm/provider_test_provider/credential', self::CREDENTIAL),
@@ -339,16 +367,17 @@ class UsageEndpointsTest extends AbstractBackendController
     /**
      * Plant the test's registries and the scripted adapter
      *
+     * @param bool $conversationOnly
      * @return void
      */
-    private function plant(): void
+    private function plant(bool $conversationOnly = false): void
     {
         $objectManager = $this->testObjectManager();
         $providers = $objectManager->create(ProviderRegistry::class, ['providers' => [
             'test_provider' => [
                 'label' => 'Test provider',
                 'protocol' => 'test_protocol',
-                'abilities' => ['decision', 'writing'],
+                'abilities' => $conversationOnly ? ['conversation'] : ['decision', 'writing'],
                 'default_endpoint' => self::ORIGIN,
                 'default_model' => 'test-model',
             ],
@@ -357,7 +386,7 @@ class UsageEndpointsTest extends AbstractBackendController
             'test_feature' => $objectManager->create(Feature::class, [
                 'key' => 'test_feature',
                 'label' => 'Test feature',
-                'ability' => 'decision',
+                'ability' => $conversationOnly ? 'conversation' : 'decision',
                 'moduleName' => 'Test_Module',
                 'disclosure' => 'A test text leaves the store.',
             ]),

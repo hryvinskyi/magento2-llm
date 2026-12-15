@@ -12,6 +12,8 @@
 "An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1.","Vastus selle tõenäosuse või väiksema tõenäosusega loetakse eitavaks; kõik nende kahe vahel on ebakindel. Arv vahemikus 0 kuni 1."
 "Writing","Kirjutamine"
 "Who writes unless a feature says otherwise.","Kes kirjutab, kui funktsioon ei määra teisiti."
+"Conversations","Vestlused"
+"Default provider for conversation features.","Vestlusfunktsioonide vaikimisi teenusepakkuja."
 "No provider","Pakkujat pole"
 "%1 (estimates)","%1 (hindab)"
 "The thresholds must be numbers from 0 to 1, with ""Yes at or above"" higher than ""No at or below"".","Lävendid peavad olema arvud vahemikus 0 kuni 1, kusjuures „Jah alates“ on suurem kui „Ei kuni“."

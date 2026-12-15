@@ -12,6 +12,8 @@
 "An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1.","Et svar med denne sandsynlighed eller mindre tæller som nej. Alt imellem de to er usikkert. Et tal fra 0 til 1."
 "Writing","Skrivning"
 "Who writes unless a feature says otherwise.","Hvem der skriver, medmindre en funktion siger andet."
+"Conversations","Samtaler"
+"Default provider for conversation features.","Standardudbyder for samtalefunktioner."
 "No provider","Ingen udbyder"
 "%1 (estimates)","%1 (estimerer)"
 "The thresholds must be numbers from 0 to 1, with ""Yes at or above"" higher than ""No at or below"".","Grænseværdierne skal være tal fra 0 til 1, og »Ja ved og over« skal være højere end »Nej ved og under«."

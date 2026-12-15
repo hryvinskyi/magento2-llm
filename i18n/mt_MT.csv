@@ -12,6 +12,8 @@
 "An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1.","Tweġiba b'din il-probabbiltà jew inqas tgħodd bħala le; kull ħaġa bejn it-tnejn hija inċerta. Numru minn 0 sa 1."
 "Writing","Kitba"
 "Who writes unless a feature says otherwise.","Min jikteb sakemm funzjoni ma tgħidx mod ieħor."
+"Conversations","Konversazzjonijiet"
+"Default provider for conversation features.","Fornitur predefinit għall-funzjonijiet ta’ konversazzjoni."
 "No provider","L-ebda fornitur"
 "%1 (estimates)","%1 (jistma)"
 "The thresholds must be numbers from 0 to 1, with ""Yes at or above"" higher than ""No at or below"".","Il-limiti jridu jkunu numri minn 0 sa 1, b'""Iva f'dan jew aktar"" ogħla minn ""Le f'dan jew inqas""."

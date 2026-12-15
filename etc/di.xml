@@ -15,6 +15,8 @@
                 type="Hryvinskyi\Llm\Model\Provider\ProviderRegistry"/>
     <preference for="Hryvinskyi\Llm\Api\Protocol\ProtocolPoolInterface"
                 type="Hryvinskyi\Llm\Model\Protocol\ProtocolPool"/>
+    <preference for="Hryvinskyi\Llm\Api\Protocol\ConversationProtocolPoolInterface"
+                type="Hryvinskyi\Llm\Model\Protocol\ConversationProtocolPool"/>
     <preference for="Hryvinskyi\Llm\Api\SchemaRulesInterface"
                 type="Hryvinskyi\Llm\Model\Schema\SchemaRules"/>
 
@@ -178,6 +180,8 @@
                 type="Hryvinskyi\Llm\Model\ResourceModel\CallLog"/>
     <preference for="Hryvinskyi\Llm\Model\Usage\UsageFiguresFactoryInterface"
                 type="Hryvinskyi\Llm\Model\Data\Factory\UsageFiguresFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\MonthlyUsageInterface"
+                type="Hryvinskyi\Llm\Model\Usage\MonthlyUsage"/>
     <preference for="Hryvinskyi\Llm\Model\Usage\MonthSummaryInterface"
                 type="Hryvinskyi\Llm\Model\Usage\MonthSummary"/>
     <preference for="Hryvinskyi\Llm\Model\Usage\FeatureUsageInterface"
@@ -208,11 +212,13 @@
         </arguments>
     </type>
 
-    <!-- The decision maker and the text writer: the one flow every call runs through, and each ability's part -->
+    <!-- The shared call flow and each ability's part -->
     <preference for="Hryvinskyi\Llm\Api\DecisionMakerInterface"
                 type="Hryvinskyi\Llm\Model\Maker\DecisionMaker"/>
     <preference for="Hryvinskyi\Llm\Api\TextWriterInterface"
                 type="Hryvinskyi\Llm\Model\Maker\TextWriter"/>
+    <preference for="Hryvinskyi\Llm\Api\ConversationInterface"
+                type="Hryvinskyi\Llm\Model\Maker\Conversation"/>
     <preference for="Hryvinskyi\Llm\Model\Area\CallAreaInterface"
                 type="Hryvinskyi\Llm\Model\Area\ApplicationCallArea"/>
     <preference for="Hryvinskyi\Llm\Model\Maker\GeneratedDecisionFactoryInterface"
@@ -225,6 +231,11 @@
     <type name="Hryvinskyi\Llm\Model\Maker\TextWriter">
         <arguments>
             <argument name="writing" xsi:type="object">Hryvinskyi\Llm\Model\Maker\WritingCall</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\Llm\Model\Maker\Conversation">
+        <arguments>
+            <argument name="conversation" xsi:type="object">Hryvinskyi\Llm\Model\Maker\ConversationCall</argument>
         </arguments>
     </type>
     <!-- How each kind of question is asked of a writing model and read back, under the kind's value -->
@@ -259,6 +270,12 @@
             <argument name="totalSeconds" xsi:type="number">30</argument>
         </arguments>
     </type>
+    <virtualType name="HryvinskyiLlmConversationHttpTransport"
+                 type="Hryvinskyi\Llm\Model\Transport\HttpClientTransport">
+        <arguments>
+            <argument name="retryDeliveredResponses" xsi:type="boolean">false</argument>
+        </arguments>
+    </virtualType>
 
     <!-- Values: the factories Magento generates for these interfaces create the preferred class -->
     <preference for="Hryvinskyi\Llm\Api\Data\QuestionInterface"
@@ -275,6 +292,10 @@
                 type="Hryvinskyi\Llm\Model\Data\WritingRequest"/>
     <preference for="Hryvinskyi\Llm\Api\Data\WritingResultInterface"
                 type="Hryvinskyi\Llm\Model\Data\WritingResult"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ConversationRequestInterface"
+                type="Hryvinskyi\Llm\Model\Data\ConversationRequest"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ConversationResultInterface"
+                type="Hryvinskyi\Llm\Model\Data\ConversationResult"/>
     <preference for="Hryvinskyi\Llm\Api\Data\ProviderInterface"
                 type="Hryvinskyi\Llm\Model\Provider\Provider"/>
     <preference for="Hryvinskyi\Llm\Api\Protocol\ConnectionInterface"
@@ -327,6 +348,10 @@
                 type="Hryvinskyi\Llm\Model\Data\Factory\DecisionResultFactoryAdapter"/>
     <preference for="Hryvinskyi\Llm\Api\Data\WritingResultFactoryInterface"
                 type="Hryvinskyi\Llm\Model\Data\Factory\WritingResultFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ConversationRequestFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\ConversationRequestFactoryAdapter"/>
+    <preference for="Hryvinskyi\Llm\Api\Data\ConversationResultFactoryInterface"
+                type="Hryvinskyi\Llm\Model\Data\Factory\ConversationResultFactoryAdapter"/>
     <preference for="Hryvinskyi\Llm\Api\Data\ProviderFactoryInterface"
                 type="Hryvinskyi\Llm\Model\Data\Factory\ProviderFactoryAdapter"/>
     <preference for="Hryvinskyi\Llm\Api\Protocol\ConnectionFactoryInterface"
@@ -384,13 +409,18 @@
             <argument name="noUsage" xsi:type="object">Hryvinskyi\Llm\Model\Data\NoUsage</argument>
         </arguments>
     </type>
+    <type name="Hryvinskyi\Llm\Model\Data\Factory\ConversationResultFactoryAdapter">
+        <arguments>
+            <argument name="noUsage" xsi:type="object">Hryvinskyi\Llm\Model\Data\NoUsage</argument>
+        </arguments>
+    </type>
 
     <!--
-        Extension points. Other modules add items to these six arguments from their own global etc/di.xml:
+        Extension points. Other modules add items to these arguments from their own global etc/di.xml:
         an area di.xml (frontend, adminhtml, webapi_rest, ...) that names one of them replaces the whole list
         in that area instead of adding to it.
         - features: item name = the feature's key, item = a virtual type of Hryvinskyi\Llm\Model\Feature\Feature
-          with the arguments key, label, ability (decision or writing), moduleName, disclosure and, for another
+          with the arguments key, label, ability (decision, writing or conversation), moduleName, disclosure and, for another
           limit than 200 attempts a day, defaultDailyLimit; and, for how the screens show it, each optional:
           moduleLabel, icon (a Material Symbols name), description, places (an array of phrases), trigger (button
           or background), typicalInputTokens, typicalOutputTokens, resultNote, tryRoute with tryLabel (an admin
@@ -398,13 +428,14 @@
           Hryvinskyi\Llm\Api\FeatureSampleInterface); Hryvinskyi\Llm\Api\FeaturePresentationsInterface says what
           each falls back to;
         - providers: item name = the provider code, item = an array with label, protocol, abilities (an array of
-          decision and/or writing), default_endpoint, default_model, requires_credential (default true) and
+          decision, writing or conversation), default_endpoint, default_model, requires_credential (default true) and
           requires_endpoint (default false); and, for the settings screens, presentation (an array with
           description, icon, key_hint, console_hint and sort_order), models (item name = the model id, item = an
           array with description, context_tokens, price_in and price_out in US dollars per million tokens as
           decimal strings, recommended and aliases) and prices_as_of (YYYY-MM-DD, required when a model has a
           price); Hryvinskyi\Llm\Api\ProviderPresentationsInterface and ModelCatalogueInterface say each rule;
-        - decisionProtocols, writingProtocols: item name = the protocol code, item = the protocol's adapter;
+        - decisionProtocols, writingProtocols, conversationProtocols: item name = the protocol code, item =
+          the protocol's adapter;
         - probes: item name = the protocol code, item = the protocol's connection probe (an implementation of
           Hryvinskyi\Llm\Api\Protocol\ConnectionProbeInterface), the cheapest request that tests a connection;
         - listings: item name = the protocol code, item = the protocol's model listing (an implementation of
@@ -426,6 +457,11 @@
         <arguments>
             <argument name="decisionProtocols" xsi:type="array"/>
             <argument name="writingProtocols" xsi:type="array"/>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\Llm\Model\Protocol\ConversationProtocolPool">
+        <arguments>
+            <argument name="conversationProtocols" xsi:type="array"/>
         </arguments>
     </type>
     <type name="Hryvinskyi\Llm\Model\Connection\ProbePool">

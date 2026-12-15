@@ -35,7 +35,7 @@ import {
 } from '@hryvinskyi/admin-setup-wizard';
 import { modelList, type KnownModel } from '../domain/catalogue.ts';
 import type { ConnectionDraft, ConnectionEdit, ModelChoice } from '../domain/draft.ts';
-import { featureEstimate } from '../domain/estimates.ts';
+import { featureEstimate, hasTypicalTokens } from '../domain/estimates.ts';
 import { choiceOf, type FeatureEdit, type FeaturesDraft } from '../domain/features.ts';
 import { chosenModels, chosenOffer, listedModels, modelPrice } from '../domain/rules.ts';
 import { catalogueFor } from '../domain/slice.ts';
@@ -201,12 +201,17 @@ function CostPanel({ draft, features }: { draft: ConnectionDraft; features: Feat
             <ul>
                 {features.slice.features.map((entry) => {
                     const estimate = featureEstimate(entry, choiceOf(features, entry), models, priceOf);
+                    const { key, label, typicalInputTokens, typicalOutputTokens } = entry.feature;
 
                     return (
-                        <li key={entry.feature.key}>
-                            <strong>{entry.feature.label}</strong>
-                            {' '}
-                            <span>{t('llm.wizard.cost.tokens', translator.n(entry.feature.typicalInputTokens), translator.n(entry.feature.typicalOutputTokens))}</span>
+                        <li key={key}>
+                            <strong>{label}</strong>
+                            {hasTypicalTokens(entry.feature) ? (
+                                <>
+                                    {' '}
+                                    <span>{t('llm.wizard.cost.tokens', translator.n(typicalInputTokens), translator.n(typicalOutputTokens))}</span>
+                                </>
+                            ) : null}
                             {' '}
                             <strong>{estimate === null || estimate.cost === null ? t('llm.wizard.status.none') : usd(estimate.cost)}</strong>
                         </li>

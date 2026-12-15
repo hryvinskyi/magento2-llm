@@ -87,6 +87,7 @@ const BUYS_VIEWS: { readonly [K in BudgetBuys['kind']]: (t: Translator, buys: Bu
     notAmount: (t) => ({ count: t.t('llm.wizard.status.none'), unit: t.t('llm.wizard.buys.not_amount'), note: '' }),
     noPrice: (t) => ({ count: t.t('llm.wizard.status.none'), unit: '', note: t.t('llm.wizard.buys.no_price') }),
     noFeature: (t) => ({ count: t.t('llm.wizard.status.none'), unit: '', note: t.t('llm.wizard.buys.no_feature') }),
+    noEstimate: (t) => ({ count: t.t('llm.wizard.status.none'), unit: '', note: '' }),
 };
 
 export function buysView<K extends BudgetBuys['kind']>(t: Translator, buys: BuysOf<K>): BuysView {

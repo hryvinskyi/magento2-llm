@@ -38,14 +38,14 @@ interface AbilityCallInterface
     public function ability(): Ability;
 
     /**
-     * The protocol call that serves the request over the connection, not made yet
+     * Prepare the protocol call for the output cap that will be reserved
      *
      * Null when the provider's protocol has no adapter that can serve the ability.
      *
      * @param ConnectionInterface $connection
      * @param TRequest $request
      * @param ThresholdsInterface $thresholds
-     * @return (\Closure(): TResult)|null
+     * @return (\Closure(int): (\Closure(): TResult))|null
      */
     public function sender(
         ConnectionInterface $connection,

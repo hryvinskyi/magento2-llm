@@ -1,11 +1,11 @@
 # Magento 2 Language Models
 
-Language models for Magento 2 modules: typed decisions and short texts through a provider the merchant configures, with credentials, limits and a call journal; providers ship as separate modules.
+Magento modules can ask for typed decisions, generate text or run conversations with tools through a shared provider connection. AI Models manages credentials, limits and the call journal.
 
 ## What it does for a store
 
 - **One place to connect a language model.** The merchant picks a provider, enters its key and chooses a model in a setup wizard; every module that uses a model goes through this connection. Providers come from provider modules, each speaking one wire protocol.
-- **Two abilities for other modules.** *Typed decisions*: questions about a text answered as yes/no or a choice, with a confidence (`Api\DecisionMakerInterface::decide()`). *Writing*: a short text, or JSON bound to a schema (`Api\TextWriterInterface::write()`). A module registers each use as a **feature** with what it sends.
+- **Three abilities for other modules.** Use `Api\DecisionMakerInterface::decide()` for yes/no and choice questions with confidence, `Api\TextWriterInterface::write()` for short text or schema-bound JSON, and `Api\ConversationInterface::converse()` for a reply that can request tools. Register each use as a **feature** and describe what it sends.
 - **Spending under control.** Each feature is off until switched on and has its own daily limit of requests; a monthly money budget covers every priced call, with a notice at 80 % and when it is used up (pause the features, or only warn).
 - **A journal of every call** with the tokens, the cost, who asked and, by default for 90 days, what was sent and answered; a Usage page shows the month.
 - **This module's code names no vendor.** It knows protocols and providers only as the data provider modules declare.
@@ -42,6 +42,7 @@ Section `hryvinskyi_llm`, every field at the default scope only.
 | General | `general/enabled` | off |
 | Decisions | `decision/provider`, `decision/yes_at`, `decision/no_at` | none, 0.85, 0.15 |
 | Writing | `writing/provider` | none |
+| Conversations | `conversation/provider` | none |
 | Limits | `limits/timeout`, `limits/max_output_tokens`, `limits/monthly_budget` (US dollars), `limits/at_limit` (`pause` or `warn`), `limits/warn_80` | 20 s, 400, none, `pause`, on |
 | Call journal | `journal/keep_texts`, `journal/text_days`, `journal/retention_days` | on, 90, 90 |
 | One group per provider | `provider_<code>/credential`, `endpoint`, `model`, `strong_model`, `manual_prices` (below) | declared by the provider module |
@@ -72,11 +73,24 @@ Register a feature as a virtual type of `Hryvinskyi\Llm\Model\Feature\Feature` i
 </type>
 ```
 
-Then call `TextWriterInterface::write()` or `DecisionMakerInterface::decide()` with the feature's key. Every expected refusal (switched off, not set up, over a limit, a timeout, a malformed answer) is an outcome of the result, never an exception. A call made in a storefront or web API request throws: ask from the admin, a cron job or a console command. What the screens show about a feature is under *How a feature is shown*; why a button cannot run is under *A feature's state*.
+Call the service for the registered ability with the feature key. Check the result's outcome and reason for configuration refusals, limits, timeouts and malformed answers. The service rejects Storefront and web API requests before looking up the feature. Run it from the Admin, cron or a console command.
+
+### Conversations with tools
+
+Register the feature with ability `conversation`. In **Stores** > **Settings** > **Configuration** > **Hryvinskyi Extensions** > **AI Models** > **Conversations**, select a **Provider**. This setting is independent of **Writing** and **Decisions**. A feature-specific provider must also support conversations.
+
+1. Build one turn with `Api\Data\ConversationRequestFactoryInterface::create($system, $messages, $tools, $maxOutputTokens)`. Each tool has a `name`, `description` and an object JSON schema in `input_schema`. Start the transcript with a `user` message containing `content`.
+2. Call `Api\ConversationInterface::converse($featureKey, $request)`. Check `getOutcome()->isAnswered()` before using `getText()`, `getToolCalls()` and `getStopReason()`. The reply can contain text and multiple calls. Use `getUsage()` for reported tokens, including on failed responses.
+3. For `tool_use`, append one `assistant` message with `content`, `tool_calls` and any returned `continuation`. Keep that provider context intact on the server. Validate each call against your permissions and current application state before executing it.
+4. Append one `tool` message containing an ordered `results` list. Each entry must carry the original `tool_call_id` and `name`, string `content` and boolean `is_error`. Submit the updated transcript for the next turn. Stop on `end_turn` or `max_tokens`. Each exchange consumes its own allowance.
+
+The request contract lists transcript and schema limits. See [ConversationRequestInterface](Api/Data/ConversationRequestInterface.php) for the precise shapes. The journal's text policy applies to system instructions, tool definitions, messages, tool results and the answer. Opaque continuation data stays out of recorded texts.
 
 ## Adding a provider
 
 A provider module declares its providers as data in the `providers` argument of `Hryvinskyi\Llm\Model\Provider\ProviderRegistry` (label, protocol, abilities, default endpoint and model, whether a key and an endpoint are required, presentation, model catalogue), adds its protocol to `Hryvinskyi\Llm\Model\Protocol\ProtocolPool` (`writingProtocols` with an `Api\Protocol\WritingProtocolInterface`, `decisionProtocols` with an `Api\Protocol\DecisionProtocolInterface`), its connection test to `Hryvinskyi\Llm\Model\Connection\ListingPool` (`listings`) or `Hryvinskyi\Llm\Model\Connection\ProbePool` (`probes`), declares the fields of its group `provider_<code>` in `system.xml`, and marks each credential path sensitive in `Magento\Config\Model\Config\TypePool`. A protocol sends through `Api\Protocol\HttpTransportInterface` and nothing else.
+
+For tool conversations, declare `conversation` in the provider’s abilities and register an `Api\Protocol\ConversationProtocolInterface` under its protocol code in `Model\Protocol\ConversationProtocolPool::conversationProtocols`. Send the capped output limit unchanged. Reject incomplete tool batches and keep reported token counts.
 
 ## Outbound requests
 
@@ -85,7 +99,7 @@ Every request goes through the module's transport:
 - `https` only (plain `http` only to this machine); no redirect is followed; TLS verification is always on;
 - the host is looked up once and every address checked: link-local (cloud metadata), unspecified and multicast addresses are always refused, private ranges unless the deployment configuration allows them; the connection is pinned to the address that was checked;
 - no proxy is used, whatever the environment's proxy variables say: a store that reaches the internet only through a proxy cannot call a provider;
-- a connect timeout and a total timeout; a cap on the answer's size (1 MiB) and headers; exactly one retry, after a failure to connect or a 429, 502, 503 or 504, never after a timeout;
+- connection and total timeouts, a 1 MiB response body limit and a header limit. The transport can retry once if it fails to connect. Only requests outside conversations can also retry after a 429, 502, 503 or 504 response. A timeout ends the request.
 - a credential goes only to the endpoint it was saved with, is stored encrypted, and appears in no log, journal text or error.
 
 ## Tables and cron
@@ -160,7 +174,7 @@ a typed model id otherwise. A model the price list does not price shows "Price n
 prices*: the two prices go out with the connection save and are then the model's manual prices, the same rows the
 configuration page's *Manual prices* field edits. What one request of each feature costs is counted in the browser
 from the typical tokens each feature's presentation declares, in whole billionths of a dollar, never through a
-float. The Features step is the draft item `features` (`Hryvinskyi\Llm\Model\Wizard\FeaturesItem`): every
+float. Features without typical token counts, including the email assistant, have no estimate. The Features step is the draft item `features` (`Hryvinskyi\Llm\Model\Wizard\FeaturesItem`): every
 registered feature as its presentation shows it, with what it sends. The Limits step is a set of the wizard's own
 settings — `monthly_budget`, `at_limit`, `warn_80`, `max_output_tokens`, `timeout` at `hryvinskyi_llm/limits/*` —
 saved through the wizard package's save endpoint and each field's save rule. The monthly budget stops spending only
@@ -237,7 +251,8 @@ The group `limits` holds two settings every call keeps:
   connection test keeps its own 10 seconds, which no allowed setting is below. The transport's own default (the
   `totalSeconds` argument of `Hryvinskyi\Llm\Model\Transport\HttpClientTransport`) applies only to a request that
   names none over a connection that carries none.
-- `hryvinskyi_llm/limits/max_output_tokens` ("Longest answer": 200, 400 or 800 tokens, 400 by default). A writing
+- `hryvinskyi_llm/limits/max_output_tokens` (**Longest answer**) offers 200, 400, 800, 2,048, 4,096 or 8,192
+  tokens. The default is 400. Longer replies can increase the amount reserved and the final cost. A writing or conversation
   request that asks for more reaches the protocol as a copy capped at the setting; one that asks for less keeps its
   own cap. The typed questions a writing model answers are capped the same way. The journal keeps the request as
   the consumer made it.
@@ -362,9 +377,9 @@ The endpoints (`hryvinskyi_llm/usage/*`) answer JSON with `Cache-Control: no-sto
 `{"error": reason}`; they take no free-form query:
 
 - `summary?month=YYYY-MM` — the current UTC month or one of the twelve before it (`month`): the connection (the
-  writing provider's name and icon, whether a call could be built, since when it refused its key, its newest
-  request), the budget (spent, budget, policy, share, reset moment, pace, the calls without a price, and where the
-  price of the writing provider's default model comes from: `catalogue` with its date, `manual`, or `none` — then the
+  writing provider, or the conversation provider if no writing default is set, its name and icon, availability,
+  credential refusal time and newest request), the budget (spent, budget, policy, share, reset moment, pace, the calls
+  without a price and the source of the displayed provider's model price, `catalogue` with its date, `manual`, or `none` — then the
   budget is inactive, since a call without a price is neither counted nor stopped by it), the facts, the one reason
   the attention strip shows (`budget_used_up`, `key_refused`, `budget_80` or `none`, the first rule that applies by
   priority), each feature's line with its state, each day's cost, what the journal keeps, and where a feature can
@@ -397,8 +412,8 @@ cost and where its price came from, how long it took and how it ended, who asked
   can be looked into (Stores › Configuration › Hryvinskyi Extensions › AI Models › Call journal). For a call that was not answered nothing
   that came back is kept. Texts are emptied once a day when they are older than their days, and never outlive their
   line (`retention_days`). A merchant who switches texts off or stores other days keeps that setting.
-- Every text, the subject and the reason pass the redactor: a stored API key is never written to the journal, and
-  never shown.
+- The journal masks stored API keys in the text, subject and reason. If a conversation request or answer is
+  truncated and cannot be safely redacted, that field stays empty. The entry still records the usage and cost.
 - **Who asked** is read by the core, never handed in by a consumer: `admin` with the admin user's id for an admin
   request, `cron` for a cron run, `cli` for a console command, nothing otherwise.
 - **What a call was about** is the consumer's own label, passed as a context:

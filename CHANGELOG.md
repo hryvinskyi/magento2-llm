@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-15
+
+### Added
+- A third ability for other modules: conversations with tools (`Api\ConversationInterface::converse()`). One call is one model turn; the reply holds text, tool calls and an opaque provider continuation. Requests are built with `Api\Data\ConversationRequestFactoryInterface` and checked against their declared tools.
+- `Api\Protocol\ConversationProtocolInterface` and its pool, which provider modules fill to support conversations.
+- The **Conversations** provider setting, independent of Writing and Decisions. The Usage page shows the conversation connection when there is no writing default.
+- The shared monthly budget and settled model spending in USD through `Api\MonthlyUsageInterface`.
+- Composer suggests `hryvinskyi/magento2-llm-chat`.
+
+### Changed
+- The transport retries a 429, 502, 503 or 504 answer only outside conversations, so a paid conversation turn is never sent twice.
+- The journal masks stored API keys in the text, subject and reason; a conversation request or answer that is truncated and cannot be redacted safely is stored empty.
+
 ## [1.0.1] - 2026-12-09
 
 ### Added

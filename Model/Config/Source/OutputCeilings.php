@@ -20,7 +20,7 @@ class OutputCeilings implements OptionSourceInterface
     /**
      * The token counts offered, smallest first
      */
-    private const TOKENS = [200, 400, 800];
+    private const TOKENS = [200, 400, 800, 2048, 4096, 8192];
 
     /**
      * The options, smallest first

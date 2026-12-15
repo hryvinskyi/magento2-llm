@@ -26,20 +26,21 @@ use Hryvinskyi\Llm\Test\Unit\Fake\ModuleSettings;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The connection block names the writing provider with its icon, whether a call could be built and why not, since when
- * the provider refused its key and its newest request; without a writing provider the page is not set up
+ * The connection block names the selected provider with its icon, whether a call could be built, since when
+ * the provider refused its key and its newest request
  */
 class ConnectionAnswerTest extends TestCase
 {
     use DeclaresTestProviders;
 
-    public function testAWorkingProviderIsNamedWithItsIconAndItsNewestRequest(): void
+    public function testTheConnectionPrefersWritingAndUsesTheConversationProviderWhenItIsTheOnlyDefault(): void
     {
         $connection = $this->answer(
             'test_writer',
             new ProviderStatus(true, 'https://writer.test.example', 'https://writer.test.example'),
             null,
-            new LastCall('2026-11-15 09:58:00', Outcome::Answered)
+            new LastCall('2026-11-15 09:58:00', Outcome::Answered),
+            'test_both'
         )->now();
 
         self::assertSame(
@@ -53,6 +54,17 @@ class ConnectionAnswerTest extends TestCase
             ],
             $connection
         );
+
+        $connection = $this->answer(
+            '',
+            new ProviderStatus(true, 'https://both.test.example', 'https://both.test.example'),
+            null,
+            null,
+            'test_both'
+        )->now();
+
+        self::assertSame(['code' => 'test_both', 'label' => 'Test both', 'icon' => 'bolt'], $connection['provider']);
+        self::assertTrue($connection['usable']);
     }
 
     public function testARefusedKeyIsNamedWithTheFirstRefusal(): void
@@ -70,7 +82,7 @@ class ConnectionAnswerTest extends TestCase
         self::assertSame(['at' => '2026-11-15T13:40:00Z', 'outcome' => 'failed'], $connection['lastCall']);
     }
 
-    public function testWithoutAWritingProviderThePageIsNotSetUp(): void
+    public function testWithoutEitherDefaultProviderThePageIsNotSetUp(): void
     {
         $connection = $this->answer('', new ProviderStatus(false, '', ''), null, null)->now();
 
@@ -80,19 +92,21 @@ class ConnectionAnswerTest extends TestCase
     }
 
     /**
-     * The connection block over a writing provider, its status, its health and its newest request
+     * The connection block over the configured providers, the selected provider's status, health and newest request
      *
      * @param string $writer
      * @param ProviderStatus $status
      * @param \DateTimeImmutable|null $refusedSince
      * @param LastCall|null $lastCall
+     * @param string $conversation
      * @return ConnectionAnswer
      */
     private function answer(
         string $writer,
         ProviderStatus $status,
         ?\DateTimeImmutable $refusedSince,
-        ?LastCall $lastCall
+        ?LastCall $lastCall,
+        string $conversation = ''
     ): ConnectionAnswer {
         $presentation = $this->createStub(ProviderPresentationInterface::class);
         $presentation->method('getIcon')->willReturn('bolt');
@@ -106,7 +120,7 @@ class ConnectionAnswerTest extends TestCase
         $activity->method('lastCall')->willReturn($lastCall);
 
         return new ConnectionAnswer(
-            new ModuleSettings(true, ['writing' => $writer]),
+            new ModuleSettings(true, ['writing' => $writer, 'conversation' => $conversation]),
             self::testProviders(),
             $presentations,
             $statuses,

@@ -12,6 +12,8 @@
 "An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1.","Відповідь із такою або нижчою ймовірністю вважається відповіддю «ні»; усе між двома порогами — невизначене. Число від 0 до 1."
 "Writing","Написання текстів"
 "Who writes unless a feature says otherwise.","Хто пише тексти, якщо функція не визначає іншого."
+"Conversations","Розмови"
+"Default provider for conversation features.","Постачальник за замовчуванням для функцій розмов."
 "No provider","Без постачальника"
 "%1 (estimates)","%1 (оцінювання)"
 "The thresholds must be numbers from 0 to 1, with ""Yes at or above"" higher than ""No at or below"".","Пороги мають бути числами від 0 до 1, причому «Так — від» має бути більшим за «Ні — до»."

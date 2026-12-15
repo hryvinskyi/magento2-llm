@@ -12,6 +12,8 @@
 "An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1.","Odpowiedź o tym prawdopodobieństwie lub niższym liczy się jako nie; wszystko pomiędzy jest niepewne. Liczba od 0 do 1."
 "Writing","Pisanie"
 "Who writes unless a feature says otherwise.","Kto pisze, o ile funkcja nie stanowi inaczej."
+"Conversations","Rozmowy"
+"Default provider for conversation features.","Domyślny dostawca funkcji konwersacyjnych."
 "No provider","Brak dostawcy"
 "%1 (estimates)","%1 (szacuje)"
 "The thresholds must be numbers from 0 to 1, with ""Yes at or above"" higher than ""No at or below"".","Progi muszą być liczbami od 0 do 1, przy czym „Tak od” musi być wyższe niż „Nie do”."

@@ -12,6 +12,8 @@
 "An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1.","Tämän todennäköisyyden tai sitä pienemmän vastaus lasketaan ei-vastaukseksi; näiden kahden väliin jäävä on epävarma. Luku väliltä 0–1."
 "Writing","Kirjoittaminen"
 "Who writes unless a feature says otherwise.","Se, joka kirjoittaa, ellei toiminto toisin määritä."
+"Conversations","Keskustelut"
+"Default provider for conversation features.","Keskustelutoimintojen oletuspalveluntarjoaja."
 "No provider","Ei palveluntarjoajaa"
 "%1 (estimates)","%1 (arvioi)"
 "The thresholds must be numbers from 0 to 1, with ""Yes at or above"" higher than ""No at or below"".","Rajojen on oltava lukuja väliltä 0–1, ja ”Kyllä vähintään” on oltava suurempi kuin ”Ei enintään”."

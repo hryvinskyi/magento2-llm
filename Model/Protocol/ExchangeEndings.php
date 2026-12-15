@@ -25,7 +25,7 @@ use Hryvinskyi\Llm\Api\Protocol\TransportFailure;
  * | the transport's `timeout`                        | timed_out · timeout           |
  * | any other transport failure                      | failed · the failure's value  |
  * | 401, 403                                         | failed · unauthorized         |
- * | 429 (the transport has already retried once)     | failed · rate_limited         |
+ * | 429                                              | failed · rate_limited         |
  * | another 4xx                                      | failed · rejected             |
  * | 5xx, 3xx and any other status but 200            | failed · server_error         |
  * | 200                                              | none: the body is read        |

@@ -26,7 +26,7 @@ use Hryvinskyi\Llm\Test\Unit\Fake\ProviderSettings;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The budget block carries the month's money as the read side figured it, and where the price of the writing
+ * The budget block carries the month's money as the read side figured it, and where the price of the selected
  * provider's default model comes from: the catalogue with its date, the admin's manual prices, or none — and only for
  * none is the budget inactive because the model is unpriced
  */
@@ -65,19 +65,31 @@ class BudgetAnswerTest extends TestCase
         self::assertTrue($budget['warnsAt80']);
     }
 
-    public function testACataloguePricedDefaultModelNamesTheCatalogueAndItsDate(): void
+    public function testCataloguePricesFollowTheWritingProviderOrTheConversationProviderWhenItIsTheOnlyDefault(): void
     {
         $this->prices->quotes['test_writer/writer-model'] = new PriceQuote(
             new ModelPrice(1000, 5000),
             PriceSource::Catalogue,
             '2026-11-01'
         );
+        $this->prices->quotes['test_both/both-model'] = new PriceQuote(
+            new ModelPrice(1200, 3400),
+            PriceSource::Catalogue,
+            '2026-11-02'
+        );
 
-        $budget = $this->answer('test_writer')->of($this->month());
+        $budget = $this->answer('test_writer', 'test_both')->of($this->month());
 
         self::assertSame('writer-model', $budget['model']);
         self::assertSame('catalogue', $budget['priceSource']);
         self::assertSame('2026-11-01', $budget['pricesAsOf']);
+        self::assertFalse($budget['inactiveUnpriced']);
+
+        $budget = $this->answer('', 'test_both')->of($this->month());
+
+        self::assertSame('both-model', $budget['model']);
+        self::assertSame('catalogue', $budget['priceSource']);
+        self::assertSame('2026-11-02', $budget['pricesAsOf']);
         self::assertFalse($budget['inactiveUnpriced']);
     }
 
@@ -104,7 +116,7 @@ class BudgetAnswerTest extends TestCase
         self::assertTrue($budget['inactiveUnpriced']);
     }
 
-    public function testWithoutAWritingProviderNoModelIsPricedAndNoBudgetIsInactiveBecauseOfIt(): void
+    public function testWithoutEitherDefaultProviderThereIsNoPricingContext(): void
     {
         $budget = $this->answer('')->of($this->month());
 
@@ -114,15 +126,16 @@ class BudgetAnswerTest extends TestCase
     }
 
     /**
-     * The budget block over a writing provider
+     * The budget block over the configured default providers
      *
      * @param string $writer
+     * @param string $conversation
      * @return BudgetAnswer
      */
-    private function answer(string $writer): BudgetAnswer
+    private function answer(string $writer, string $conversation = ''): BudgetAnswer
     {
         return new BudgetAnswer(
-            new ModuleSettings(true, ['writing' => $writer]),
+            new ModuleSettings(true, ['writing' => $writer, 'conversation' => $conversation]),
             new ProviderModels(
                 self::testProviders(),
                 $this->providerSettings,

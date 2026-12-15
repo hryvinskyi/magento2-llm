@@ -236,11 +236,11 @@ class MakerFixture
     }
 
     /**
-     * The flow both makers share
+     * The flow shared by the makers
      *
      * @return CallFlow
      */
-    private function flow(): CallFlow
+    public function flow(): CallFlow
     {
         $providers = new ProviderRegistry(new ProviderFactory(), [
             'test_provider' => [

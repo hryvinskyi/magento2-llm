@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace Hryvinskyi\Llm\Test\Unit\Model\Transport;
 
 use Hryvinskyi\Llm\Model\Transport\Redactor;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -60,5 +61,26 @@ class RedactorTest extends TestCase
 
         self::assertSame($text, (new Redactor())->redact($text, [self::KEY]));
         self::assertSame($text, (new Redactor())->redact($text, []));
+    }
+
+    #[DataProvider('scalarCredentials')]
+    public function testScalarJsonValuesThatContainCredentialsAreRedacted(string $value, string $credential): void
+    {
+        $redacted = (new Redactor())->redactJson('{"input":[' . $value . ',42]}', [$credential]);
+
+        self::assertSame('{"input":["[redacted]",42]}', $redacted);
+    }
+
+    /**
+     * @return array<string, array{string, string}>
+     */
+    public static function scalarCredentials(): array
+    {
+        return [
+            'a credential embedded in an integer' => ['9012345', '1234'],
+            'a credential ending in the fractional zero' => ['8024.0', '024.0'],
+            'a credential matching a boolean literal' => ['false', 'false'],
+            'a credential matching the null literal' => ['null', 'null'],
+        ];
     }
 }

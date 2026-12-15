@@ -21,6 +21,9 @@
             <writing>
                 <provider/>
             </writing>
+            <conversation>
+                <provider/>
+            </conversation>
             <limits>
                 <timeout>20</timeout>
                 <max_output_tokens>400</max_output_tokens>

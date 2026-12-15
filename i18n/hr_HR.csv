@@ -12,6 +12,8 @@
 "An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1.","Odgovor s ovom vjerojatnošću ili manjom računa se kao ne; sve između to dvoje je neizvjesno. Broj od 0 do 1."
 "Writing","Pisanje"
 "Who writes unless a feature says otherwise.","Tko piše osim ako funkcija ne kaže drugačije."
+"Conversations","Razgovori"
+"Default provider for conversation features.","Zadani pružatelj za funkcije razgovora."
 "No provider","Nema pružatelja"
 "%1 (estimates)","%1 (procjenjuje)"
 "The thresholds must be numbers from 0 to 1, with ""Yes at or above"" higher than ""No at or below"".","Pragovi moraju biti brojevi od 0 do 1, pri čemu „Da pri ili iznad“ mora biti veći od „Ne pri ili ispod“."

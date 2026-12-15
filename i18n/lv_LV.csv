@@ -12,6 +12,8 @@
 "An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1.","Atbilde ar šādu vai mazāku varbūtību tiek uzskatīta par „nē“; viss starp abām vērtībām ir neskaidrs. Skaitlis no 0 līdz 1."
 "Writing","Rakstīšana"
 "Who writes unless a feature says otherwise.","Kas raksta, ja vien funkcija nenosaka citādi."
+"Conversations","Sarunas"
+"Default provider for conversation features.","Sarunu funkciju noklusējuma nodrošinātājs."
 "No provider","Nav nodrošinātāja"
 "%1 (estimates)","%1 (aplēš)"
 "The thresholds must be numbers from 0 to 1, with ""Yes at or above"" higher than ""No at or below"".","Sliekšņiem jābūt skaitļiem no 0 līdz 1, turklāt „Jā, sākot no“ jābūt lielākam par „Nē, līdz“."

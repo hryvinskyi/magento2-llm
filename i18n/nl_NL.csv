@@ -12,6 +12,8 @@
 "An answer with this probability or less counts as no; anything between the two is uncertain. A number from 0 to 1.","Een antwoord met deze kans of minder telt als nee; alles daartussen is onzeker. Een getal van 0 tot 1."
 "Writing","Schrijven"
 "Who writes unless a feature says otherwise.","Wie schrijft, tenzij een functie anders bepaalt."
+"Conversations","Gesprekken"
+"Default provider for conversation features.","Standaardaanbieder voor gespreksfuncties."
 "No provider","Geen aanbieder"
 "%1 (estimates)","%1 (schattingen)"
 "The thresholds must be numbers from 0 to 1, with ""Yes at or above"" higher than ""No at or below"".","De drempels moeten getallen zijn van 0 tot 1, waarbij “Ja vanaf” hoger is dan “Nee tot en met”."

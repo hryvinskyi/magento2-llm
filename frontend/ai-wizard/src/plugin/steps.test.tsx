@@ -22,11 +22,13 @@ const WORDED: PageOptions['phrases'] = {
     'llm.wizard.prices.entered': '$%1 in, $%2 out · entered by you',
     'llm.wizard.buys.count': 'about %1',
     'llm.wizard.buys.unit': 'requests of %1 a month',
+    'llm.wizard.cost.tokens': 'about %1 tokens in, %2 out',
     'llm.wizard.cost.note.catalogue': 'With %1. Prices as of %2.',
     'llm.wizard.cost.note.manual': 'With %1. Prices you entered.',
     'llm.wizard.limits.no_price': 'No monthly budget: the price of %1 is not known.',
     'llm.wizard.features.tier.pinned': 'Served by %1',
     'llm.wizard.issue.daily_limit': 'Enter a daily limit of %1.',
+    'llm.wizard.status.none': '—',
 };
 
 /** The contract slice with the stored default model replaced. */
@@ -52,6 +54,12 @@ describe('the models step', () => {
         assert.ok(screen.getByText('With hosted-small. Prices as of 2026-11-14.'));
         assert.equal(screen.queryByText('llm.wizard.prices.enter'), null);
         assert.ok(screen.getByText('llm.wizard.models.manual.notice_untested'));
+    });
+
+    it('marks a request cost as unavailable when the feature has no typical token counts', () => {
+        render(<StepPage runtime={createRuntime(fakeNetwork(), undefined, { phrases: WORDED })} step={MODELS_STEP} />);
+
+        assert.equal(screen.getByText('Write a digest').closest('li')?.textContent?.trim(), 'Write a digest —');
     });
 
     it('says a model’s price is not known, and counts the cost once its prices are entered', () => {
